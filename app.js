@@ -556,10 +556,10 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // Anonymous count: requests an empty file on this site. Sends none of the summary.
+  // Anonymous image count on this site's own endpoint. Sends none of the summary.
   function countImage(kind) {
-    if (data === demo || !['http:', 'https:'].includes(window.location.protocol)) return;
-    fetch(new URL(`e/${kind}.txt`, window.location.href), {cache: 'no-store', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer'}).catch(() => {});
+    if (data === demo || window.location.protocol !== 'https:') return;
+    fetch('/api/count?e=' + kind, {method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer'}).catch(() => {});
   }
 
   $('download').addEventListener('click', async () => {
