@@ -2,11 +2,13 @@
 
 A static, browser-local prototype that imports an aggregate results JSON and produces a shareable PNG. The web interface needs no dependencies or build step.
 
-Run a local server from this directory, for example `python3 -m http.server 8000`, and open <http://localhost:8000>. The copy button links the agent to [PROMPT_AI_WRAPPED.md](PROMPT_AI_WRAPPED.md). Serve that file and [collect-wrapped.py](collect-wrapped.py) together. A localhost link works only for agents that can reach that server. Update the SHA-256 in the prompt whenever the script changes. Import `example-results.json` or select **See an example** to try the web flow.
+Run a local server from this directory, for example `python3 -m http.server 8000`, and open <http://localhost:8000>. The copy button links the agent to [PROMPT_AI_WRAPPED.md](PROMPT_AI_WRAPPED.md). Serve that file and [collect-wrapped.py](collect-wrapped.py) together. A localhost link works only for agents that can reach that server. Update the SHA-256 in the prompt whenever the script changes. An example appears on first load. You can also import `example-results.json`.
 
 ## Local collection
 
 The agent downloads and verifies the collector, checks known paths, then runs it for the sources you approve. Collection uses Python 3.9+ and its standard library. It reads Claude Code, Codex, Gemini CLI, Grok, pi and oh-my-pi logs, and opens OpenCode and Cursor databases read-only using Python's SQLite support. Zstandard Codex archives use Python's Zstandard module when available or an existing `zstd` executable. When neither is available the collector reports the skipped archives. It writes a new aggregate JSON in the working directory and leaves existing reports intact.
+
+The prompt uses `--open` to open AI Wrapped in the local browser. Only the period, included tools, card metrics and model ranking travel in the URL fragment. The browser removes the fragment before loading the summary. The complete report stays on disk for manual import.
 
 The same collector can be run directly:
 
@@ -19,6 +21,14 @@ Pass `--start` and `--end` for a custom date range. Without them the collector u
 
 ## Web interface
 
-Results are read in the browser and are not uploaded. The page loads optional fonts from Google Fonts; use system fallbacks if offline. Image export uses the Canvas API. Data disappears on page refresh.
+Results are read in the browser and are not uploaded. Image export uses the Canvas API. Data disappears on page refresh.
 
-The supported schema is illustrated in `example-results.json`. `schema_version` must be `"0.1"`, `sources` an array, and `metrics` an object. The card shows active days, sessions, recorded output tokens, and a count of sources marked `included`. Top tools shows up to five included tools with recorded session counts, such as `cursor_sessions`. Top models shows up to five entries from a comparable ranking with their values and unit. The user can hide fields on the summary or choose the Your AI team card for the five highest available session counts by tool. The schema also accepts per-source coverage and metrics from the collector.
+The supported schema is illustrated in `example-results.json`. `schema_version` must be `"0.1"`, `sources` an array, and `metrics` an object. The card shows active days, sessions, recorded output tokens, and a count of sources marked `included`. Top tools shows up to five included tools with recorded session counts, such as `cursor_sessions`. Top models shows up to five entries from a comparable ranking with their values and unit. The user can hide fields on the summary, choose Your AI team for up to five tools by sessions, or choose Top models for up to ten models from the comparable ranking. The schema also accepts per-source coverage and metrics from the collector.
+
+The Your time with AI card shows the longest streak of active dates, peak hour and weekday from recorded user turns, and estimated active time and longest session. Duration adds gaps of at most 15 minutes between events in a session. Overlapping intervals count once in overall active time. Cursor contributes dates only. Older reports may only show active days.
+
+## Privacy and license
+
+See [privacy.html](privacy.html) for the privacy notice. AI Wrapped is not affiliated with or endorsed by any of the tool providers it supports; all trademarks belong to their respective owners.
+
+Released under the [MIT License](LICENSE).

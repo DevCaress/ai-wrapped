@@ -12,6 +12,8 @@ import os
 import re
 import shutil
 import subprocess
+from urllib.parse import quote, urlsplit, urlunsplit
+import webbrowser
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 try:
@@ -38,22 +40,34 @@ def instant(value):
     return None
 
 
+MAX_ACTIVE_GAP_SECONDS = 15 * 60
+
+
 class Activity:
-    def __init__(self, start, end, zone):
+    def __init__(self, start, end, zone, track_time=True):
         self.start, self.end, self.zone = start, end, zone
         self.days, self.sessions = set(), set()
         self.metrics, self.models = Counter(), Counter()
+        self.track_time = track_time
+        self.session_times = defaultdict(set)
+        self.turn_hours, self.turn_weekdays = Counter(), Counter()
         self.warnings = set()
 
     def record(self, session, timestamp, model=None, **metrics):
         stamp = instant(timestamp)
         if stamp is None or stamp.tzinfo is None:
             return False
-        day = stamp.astimezone(self.zone).date()
+        local = stamp.astimezone(self.zone)
+        day = local.date()
         if not self.start <= day <= self.end:
             return False
         self.days.add(day)
         self.sessions.add(session)
+        if self.track_time:
+            self.session_times[session].add(stamp.timestamp())
+        if metrics.get("user_turns"):
+            self.turn_hours[local.hour] += metrics["user_turns"]
+            self.turn_weekdays[local.weekday()] += metrics["user_turns"]
         self.metrics.update({key: value for key, value in metrics.items() if value is not None})
         output = metrics.get("output_tokens")
         if output is not None:
@@ -450,19 +464,51 @@ def metric(value, unit, method):
     return {"value": value, "unit": unit, "method": method}
 
 
+def longest_streak(days):
+    longest = current = 0
+    previous = None
+    for day in sorted(days):
+        current = current + 1 if previous and (day - previous).days == 1 else 1
+        longest = max(longest, current)
+        previous = day
+    return longest or None
+
+
+def active_intervals(stamps):
+    ordered = sorted(stamps)
+    return [(start, end) for start, end in zip(ordered, ordered[1:])
+            if end - start <= MAX_ACTIVE_GAP_SECONDS]
+
+
+def active_seconds(intervals):
+    total = 0
+    last_end = float("-inf")
+    for start, end in sorted(intervals):
+        total += max(0, end - max(start, last_end))
+        last_end = max(last_end, end)
+    return total
+
+
+def busiest(counts):
+    return min(counts, key=lambda key: (-counts[key], key)) if counts else None
+
+
 def report(config, selected, start, end, zone):
     sources, warnings = [], []
     days, totals, models = set(), Counter(), Counter()
     sessions = 0
     model_coverage = []
     metrics = {}
+    intervals = []
+    longest_session = 0
+    turn_hours, turn_weekdays = Counter(), Counter()
     for key, (name, scanner, candidates) in config.items():
         source = {"name": name, "status": "excluded"}
         sources.append(source)
         if key not in selected:
             continue
         paths, blocked = detect_paths(candidates, key)
-        activity = Activity(start, end, zone)
+        activity = Activity(start, end, zone, track_time=key != "cursor")
         if paths and sqlite3 is None and key in ("cursor", "opencode"):
             activity.warnings.add("SQLite is unavailable in this Python runtime.")
         elif paths:
@@ -493,6 +539,12 @@ def report(config, selected, start, end, zone):
         days.update(activity.days)
         totals.update(activity.metrics)
         models.update(activity.models)
+        turn_hours.update(activity.turn_hours)
+        turn_weekdays.update(activity.turn_weekdays)
+        for stamps in activity.session_times.values():
+            session_intervals = active_intervals(stamps)
+            intervals.extend(session_intervals)
+            longest_session = max(longest_session, sum(end - start for start, end in session_intervals))
     rankings = []
     known = [(name, count) for name, count in models.items() if name and count]
     if known:
@@ -501,13 +553,22 @@ def report(config, selected, start, end, zone):
             "coverage": f"{', '.join(model_coverage)} ({start} to {end}); recorded values only",
             "unknown_model_output_tokens": models.get(None, 0),
             "items": [{"model": name, "value": count}
-                      for name, count in sorted(known, key=lambda item: (-item[1], item[0]))[:5]],
+                      for name, count in sorted(known, key=lambda item: (-item[1], item[0]))[:10]],
         })
     metrics.update({field: metric(totals.get(field), *description)
                     for field, description in MEASURES.items()})
     metrics.update(
         active_days=metric(len(days) if days else None, "days", "Distinct dates with recorded activity"),
         sessions=metric(sessions if days else None, "sessions", "Sum of distinct sessions within each source"),
+        longest_streak_days=metric(longest_streak(days), "days", "Consecutive local dates with recorded activity"),
+        busiest_hour=metric(busiest(turn_hours), "local hour", "Hour with the most recorded user turns"),
+        busiest_weekday=metric(busiest(turn_weekdays), "weekday", "Most recorded user turns; Monday is 0"),
+        estimated_active_minutes=metric(
+            round(active_seconds(intervals) / 60, 2) if intervals else None,
+            "minutes", "Union of gaps of up to 15 minutes between events in a session; excludes Cursor"),
+        estimated_longest_session_minutes=metric(
+            round(longest_session / 60, 2) if intervals else None,
+            "minutes", "Largest sum of gaps of up to 15 minutes in one session; excludes Cursor"),
     )
     return {
         "schema_version": "0.1",
@@ -536,6 +597,44 @@ def save(data):
     raise OSError("No available report filename")
 
 
+def browser_page(value):
+    try:
+        url = urlsplit(value)
+        local = url.hostname in ("localhost", "127.0.0.1", "::1")
+        if (url.hostname and (url.scheme == "https" or (local and url.scheme == "http"))
+                and url.username is None and not url.query and not url.fragment):
+            return url
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("Use the AI Wrapped page URL (HTTPS, or HTTP on localhost).")
+
+
+def browser_summary(data, config):
+    included = {source["name"] for source in data["sources"] if source["status"] == "included"}
+    fields = {"active_days", "sessions", "output_tokens", "longest_streak_days", "busiest_hour",
+              "busiest_weekday", "estimated_active_minutes", "estimated_longest_session_minutes"}
+    fields.update(f"{key}_sessions" for key, (name, _, _) in config.items() if name in included)
+    return {
+        "schema_version": data["schema_version"],
+        "period": {key: data["period"][key] for key in ("start", "end")},
+        "sources": [{"name": name, "status": "included"} for name in sorted(included)],
+        "metrics": {key: item["value"] for key, item in data["metrics"].items() if key in fields},
+        "rankings": [{key: ranking[key] for key in ("unit", "comparable", "items")}
+                     for ranking in data["rankings"][:1]],
+    }
+
+
+def open_summary(page, data, config):
+    summary = json.dumps(browser_summary(data, config), ensure_ascii=False, separators=(",", ":"))
+    link = urlunsplit(page._replace(fragment="wrapped=" + quote(summary, safe="")))
+    if len(link) > 4096:
+        return False
+    try:
+        return webbrowser.open(link, new=2, autoraise=True)
+    except (OSError, webbrowser.Error):
+        return False
+
+
 def main():
     config = source_config()
     cli = argparse.ArgumentParser(description=__doc__)
@@ -545,6 +644,7 @@ def main():
     cli.add_argument("--timezone", default="UTC", help="IANA time zone, for example America/Mexico_City")
     cli.add_argument("--start", type=date.fromisoformat)
     cli.add_argument("--end", type=date.fromisoformat)
+    cli.add_argument("--open", dest="page", type=browser_page, help="Open the reduced summary on the AI Wrapped page")
     args = cli.parse_args()
     if args.detect:
         for key, (name, _, candidates) in config.items():
@@ -569,6 +669,11 @@ def main():
     except OSError:
         cli.exit(1, "Could not save the report in the working directory.\n")
     print(path.name)
+    if args.page:
+        if open_summary(args.page, data, config):
+            print("Summary sent to the local browser.")
+        else:
+            print("Could not open the summary automatically. Import the saved JSON in AI Wrapped.")
 
 
 if __name__ == "__main__":

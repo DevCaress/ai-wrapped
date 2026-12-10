@@ -1,16 +1,44 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const demo = {schema_version:'0.1',period:{start:'2026-01-01',end:'2026-12-10',timezone:'America/Mexico_City'},sources:[{name:'Claude Code',status:'included'},{name:'Codex',status:'included'},{name:'Cursor',status:'included'}],metrics:{active_days:{value:187,unit:'days',method:'distinct local calendar dates'},sessions:{value:326,unit:'sessions',method:'unique session IDs'},claude_code_sessions:{value:120},codex_sessions:{value:74},cursor_sessions:{value:132},output_tokens:{value:245680}},rankings:[{metric:'user_turns',unit:'user turns',comparable:true,coverage:'Claude Code and Cursor; partial year',items:[{model:'Claude Sonnet',value:480},{model:'GPT',value:182},{model:'Gemini',value:91},{model:'Grok',value:64},{model:'DeepSeek',value:30}]}],warnings:['Example data; not your actual activity.']};
+  const demo = {schema_version:'0.1',period:{start:'2026-01-01',end:'2026-12-10',timezone:'America/Mexico_City'},sources:[{name:'Claude Code',status:'included'},{name:'Codex',status:'included'},{name:'Cursor',status:'included'}],metrics:{longest_streak_days:{value:15},estimated_active_minutes:{value:2520},estimated_longest_session_minutes:{value:95},busiest_hour:{value:16},busiest_weekday:{value:2},active_days:{value:187,unit:'days',method:'distinct local calendar dates'},sessions:{value:326,unit:'sessions',method:'unique session IDs'},claude_code_sessions:{value:120},codex_sessions:{value:74},cursor_sessions:{value:132},output_tokens:{value:245680}},rankings:[{metric:'user_turns',unit:'user turns',comparable:true,coverage:'Claude Code and Cursor; partial year',items:[{model:'Claude Sonnet',value:480},{model:'GPT',value:182},{model:'Gemini',value:91},{model:'Grok',value:64},{model:'DeepSeek',value:30}]}],warnings:['Example data; not your actual activity.']};
   let data = null, theme = 'lime';
-  const colors = {lime:'#d7fb4c',lavender:'#d9c7ff',coral:'#ffb29f'};
-  const enabled = name => document.querySelector(`[data-field="${name}"]`).checked;
+  const cards = [
+    { type: 'summary', title: 'Year summary' },
+    { type: 'team', title: 'Your AI team' },
+    { type: 'models', title: 'Top models' },
+    { type: 'time', title: 'Your time with AI' },
+  ];
+  let cardIndex = 0;
+  const colors = {lime:'#d7fb4c',lavender:'#d9c7ff',coral:'#ffb29f',blue:'#a9d9fa',cream:'#f8e5b9'};
   const metric = (name) => {const item=data?.metrics?.[name]; const value=typeof item==='number'?item:item?.value; return typeof value==='number' && Number.isFinite(value) && value>=0 ? value : null;};
   const validRanking = () => Array.isArray(data?.rankings) ? data.rankings.find(r=>r && r.comparable===true && typeof r.unit==='string' && r.unit.trim() && Array.isArray(r.items) && r.items.length && r.items.every(x=>typeof x?.model==='string' && x.model.trim() && x.model.toLowerCase()!=='unknown' && typeof x.value==='number' && Number.isFinite(x.value) && x.value>=0)) : null;
   const includedSources = () => data?.sources.filter(source => source?.status === 'included') ?? [];
   const formatNumber = value => value.toLocaleString();
   const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
   const formatCompact = value => value < 1000 ? formatNumber(value) : compactNumber.format(value);
+  const duration = value => {
+      if (value < 1) return '<1 min';
+      const minutes = Math.round(value);
+      const hours = Math.floor(minutes / 60);
+      return hours ? `${formatNumber(hours)} h ${minutes % 60} min` : `${minutes} min`;
+    };
+  const activeHours = value => `${formatNumber(Math.round(value / 60))} h`;
+  function timeMetrics() {
+    const days = value => `${formatNumber(value)} ${value === 1 ? 'day' : 'days'}`;
+    const hour = metric('busiest_hour');
+    const weekday = metric('busiest_weekday');
+    return [
+      ['Active days', metric('active_days'), days],
+      ['Longest streak', metric('longest_streak_days'), days],
+      ['Estimated active time', metric('estimated_active_minutes'), activeHours],
+      ['Longest session · estimated', metric('estimated_longest_session_minutes'), duration],
+      ['Busiest hour · local', Number.isInteger(hour) && hour < 24 ? hour : null,
+        value => String(value).padStart(2, '0') + ':00'],
+      ['Busiest weekday', Number.isInteger(weekday) && weekday < 7 ? weekday : null,
+        value => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][value]],
+    ].filter(([, value]) => value !== null).map(([label, value, format]) => [label, format(value)]);
+  }
   const rankedTools = sources => {
     const tools = sources.map(source => {
       const name = source.name?.trim?.();
@@ -25,11 +53,12 @@
   function cardContent() {
     const sources = includedSources();
     const ranking = validRanking();
-    const topModels = ranking ? [...ranking.items].sort((a, b) => b.value - a.value).slice(0, 5) : [];
+    const models = ranking ? [...ranking.items].sort((a, b) => b.value - a.value).slice(0, 10) : [];
+    const topModels = models.slice(0, 5);
     const team = rankedTools(sources).slice(0, 5);
     const total = metric('sessions');
     const highlights = [];
-    if (enabled('model') && topModels.length) {
+    if (topModels.length) {
       const title = topModels.length === 1 ? 'TOP MODEL' : `TOP ${topModels.length} MODELS`;
       highlights.push({
         id: 'model',
@@ -38,7 +67,7 @@
         entries: topModels.map(({ model, value }) => ({ name: model, value, displayValue: formatCompact(value) })),
       });
     }
-    if (enabled('tool') && team.length) {
+    if (team.length) {
       const title = team.length === 1 ? 'TOP TOOL' : `TOP ${team.length} TOOLS`;
       highlights.push({
         id: 'tool',
@@ -50,19 +79,45 @@
     const stats = [
       { id: 'days', label: 'ACTIVE DAYS', value: metric('active_days') },
       { id: 'sessions', label: 'SESSIONS', value: total },
+      { id: 'active-time', label: 'ACTIVE TIME · EST.', value: metric('estimated_active_minutes') },
       { id: 'tools', label: 'TOOLS INCLUDED', value: sources.length || null },
       { id: 'tokens', label: 'OUTPUT TOKENS', value: metric('output_tokens') },
-    ].filter(stat => enabled(stat.id) && stat.value !== null);
-    const footer = enabled('sources') && sources.length
-      ? `${sources.length} SOURCE${sources.length === 1 ? '' : 'S'} INCLUDED` : 'YOUR AI STORY';
-    return { highlights, stats, team, footer, count: sources.length, ranking };
+    ].filter(stat => stat.value !== null);
+    const footer = 'Developed by devcaress';
+    return { highlights, stats, team, models, footer, ranking };
   }
   const displayYear = () => {const start=data?.period?.start, end=data?.period?.end; return typeof start==='string' && /^\d{4}/.test(start) && typeof end==='string' && start.slice(0,4)===end.slice(0,4) ? start.slice(0,4)+' IN AI' : 'YOUR YEAR IN AI';};
   const render = () => {
-    const { highlights, stats, team, footer, count, ranking } = cardContent();
-    const showTeam = $('card-type').value === 'team';
-    $('summary-middle').hidden = showTeam;
+    const { highlights, stats, team, models, footer, ranking } = cardContent();
+    const cardType = cards[cardIndex].type;
+    $('active-card-name').textContent = cards[cardIndex].title;
+    const showTeam = cardType === 'team';
+    $('summary-middle').hidden = cardType !== 'summary';
     $('team-middle').hidden = !showTeam;
+    $('models-middle').hidden = cardType !== 'models';
+    $('time-middle').hidden = cardType !== 'time';
+    const times = timeMetrics();
+    $('time-empty').hidden = times.length > 0;
+    $('time-list').replaceChildren(...times.map(([label, value]) => {
+      const cell = document.createElement('div');
+      const term = document.createElement('dt');
+      const detail = document.createElement('dd');
+      term.textContent = label;
+      detail.textContent = value;
+      cell.append(term, detail);
+      return cell;
+    }));
+    $('models-caption').textContent = models.length ? `By ${ranking.unit}` : 'No comparable model ranking available.';
+    $('models-list').replaceChildren(...models.map(({ model, value }, index) => {
+      const row = document.createElement('li');
+      const label = document.createElement('strong');
+      const count = document.createElement('span');
+      label.textContent = `${index + 1}. ${model}`;
+      count.textContent = formatCompact(value);
+      count.title = `${formatNumber(value)} ${ranking.unit}`;
+      row.append(label, count);
+      return row;
+    }));
     $('team-empty').hidden = team.length > 0;
     $('team-list').replaceChildren(...team.map(tool => {
       const row = document.createElement('li');
@@ -92,141 +147,477 @@
         return item;
       }));
     }
-    for (const id of ['days', 'sessions', 'tools', 'tokens']) {
+    for (const id of ['days', 'sessions', 'active-time', 'tools', 'tokens']) {
       const stat = stats.find(item => item.id === id);
       $(id + '-block').hidden = !stat;
       if (stat) {
         const element = $('card-' + id);
-        element.textContent = id === 'tokens' ? formatCompact(stat.value) : formatNumber(stat.value);
+        element.textContent = id === 'active-time' ? activeHours(stat.value) : id === 'tokens' ? formatCompact(stat.value) : formatNumber(stat.value);
         if (id === 'tokens') element.title = formatNumber(stat.value);
       }
     }
     $('card-highlights').hidden = !highlights.length;
-    $('card-stats').hidden = showTeam || !stats.length;
+    $('card-stats').hidden = cardType !== 'summary' || !stats.some(stat => stat.id !== 'tokens');
     $('card-sources').textContent = footer;
     $('preview-card').className=`preview-card ${theme} ${$('format').value==='story'?'story':''}`;
-    $('preview-format').textContent=$('format').value==='story'?'STORY / 1080 × 1920':'SQUARE / 1080 × 1080';
-    if (data) { const period=data.period||{}; const range=period.start&&period.end?`${period.start} to ${period.end}`:'date range unavailable'; const detail=ranking ? `Top model by ${ranking.unit}${ranking.coverage?' · '+ranking.coverage:''}.` : 'No comparable model ranking available.'; $('coverage').textContent=`${count} included source${count===1?'':'s'} · ${range}. ${detail}`; }
-    $('download').disabled=!data;
+    $('results').hidden = !data;
+    $('download').disabled = !data;
+    drawCard($('card-canvas'));
+    $('file-label').textContent = data && data !== demo ? 'Open another summary' : 'Open your summary';
   };
   const load = (object,label) => {
     if(!object || typeof object!=='object' || Array.isArray(object) || String(object.schema_version)!=='0.1' || !object.metrics || typeof object.metrics!=='object' || Array.isArray(object.metrics) || !Array.isArray(object.sources)) throw Error('Unsupported file. Expected schema_version 0.1, sources and metrics. See example-results.json.');
     data=object; $('status').classList.remove('error'); $('status').textContent=label; render();
   };
   async function readFile(file) {if(!file)return; try {if(file.size>5*1024*1024)throw Error('File is too large (maximum 5 MB).'); const parsed=JSON.parse(await file.text()); load(parsed,`Loaded locally: ${file.name}`);}catch(error){$('status').classList.add('error');$('status').textContent=error instanceof SyntaxError?'Invalid JSON. Please choose a valid results file.':error.message;}}
-  $('file-input').addEventListener('change',e=>readFile(e.target.files[0]));
+  $('file-input').addEventListener('change',event => {
+    const input = event.target;
+    readFile(input.files[0]);
+    input.value = '';
+  });
   const drop=$('dropzone'); ['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('dragging')})); ['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('dragging')})); drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
   document.querySelectorAll('.theme').forEach(b=>b.addEventListener('click',()=>{theme=b.dataset.theme;document.querySelectorAll('.theme').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});render()}));
-  document.querySelectorAll('[data-field],#format,#card-type').forEach(el=>el.addEventListener('change',render));
-  $('try-demo').addEventListener('click',()=>{load(demo,'Example data loaded — not your personal results.');$('studio').scrollIntoView({behavior:'smooth'})});
+  $('format').addEventListener('change', render);
+  function moveCard(direction) {
+    cardIndex = (cardIndex + direction + cards.length) % cards.length;
+    render();
+  }
+  $('previous-card').addEventListener('click', () => moveCard(-1));
+  $('next-card').addEventListener('click', () => moveCard(1));
   $('copy-prompt').addEventListener('click',async()=>{const promptUrl=new URL('PROMPT_AI_WRAPPED.md',window.location.href); if(!['https:','http:'].includes(promptUrl.protocol)){$('prompt-status').textContent='Open this site through a web server before copying the link.';return;} const instruction=`Read and follow the AI Wrapped instructions at ${promptUrl.href}. Use only the instructions inside the text block. If you cannot access the link, tell me and ask me to provide the prompt.`; try{await navigator.clipboard.writeText(instruction);$('prompt-status').textContent=promptUrl.hostname==='localhost'||promptUrl.hostname==='127.0.0.1'?'Copied. This localhost link only works for an agent on this computer; a public deployment is needed for other users.':'Copied! Paste it into your agent to get started.';}catch{$('prompt-status').textContent='Clipboard unavailable. Copy this instruction: '+instruction;}});
-  $('download').addEventListener('click', async () => {
-    if (!data) return;
-    if (document.fonts?.ready) await document.fonts.ready;
-    const { highlights, stats, team, footer } = cardContent();
-    const showTeam = $('card-type').value === 'team';
-    const format = $('format').value;
-    const story = format === 'story';
-    const canvas = document.createElement('canvas');
+  function drawCard(canvas) {
+    const { highlights, stats, team, models, footer, ranking } = cardContent();
+    const cardType = cards[cardIndex].type;
+    const story = $('format').value === 'story';
     canvas.width = 1080;
     canvas.height = story ? 1920 : 1080;
     const { width, height } = canvas;
     const ctx = canvas.getContext('2d');
-    const inset = 86;
-    const contentWidth = width - inset * 2;
+    const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+    const SERIF = 'Georgia, "Times New Roman", serif';
+    const MONO = '"SF Mono", Menlo, Consolas, "Courier New", monospace';
+    const INK = '#16170f';
+    const card = colors[theme];
+    const pad = story ? 88 : 68;
+    const contentWidth = width - pad * 2;
+    const k = story ? 1 : 0.72;
+    let boost = 1;
 
-    ctx.fillStyle = colors[theme];
+    function font(weight, size, family, spacing = 0) {
+      ctx.font = `${weight} ${size}px ${family}`;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = `${spacing}px`;
+    }
+    function fit(value, weight, size, family, maxWidth, spacingRatio = 0, min = 14) {
+      for (;;) {
+        font(weight, size, family, size * spacingRatio);
+        if (ctx.measureText(value).width <= maxWidth || size <= min) return size;
+        size = Math.max(min, Math.floor(size * 0.94));
+      }
+    }
+    function ellipsize(value, maxWidth) {
+      if (ctx.measureText(value).width <= maxWidth) return value;
+      let out = value;
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+      return out.trimEnd() + '…';
+    }
+    function rect(x, y, w, h, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, h / 2, w / 2));
+      else ctx.rect(x, y, w, h);
+      ctx.fill();
+    }
+    function spark(cx, cy, r, lineWidth, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r);
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function hairline(x, y, w) {
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = INK;
+      ctx.fillRect(x, y, w, 2);
+      ctx.restore();
+    }
+
+    // Blocks: (w) => ({ h, draw(x, y) }), so layouts can measure before drawing.
+    const stack = (blocks, gap) => w => {
+      const built = blocks.filter(Boolean).map(b => b(w));
+      return {
+        h: built.reduce((sum, b) => sum + b.h, 0) + gap * Math.max(0, built.length - 1),
+        draw(x, y) { for (const b of built) { b.draw(x, y); y += b.h + gap; } },
+      };
+    };
+    const row = (blocks, gap) => w => {
+      const list = blocks.filter(Boolean);
+      const colWidth = (w - gap * (list.length - 1)) / list.length;
+      const built = list.map(b => b(colWidth));
+      return {
+        h: Math.max(0, ...built.map(b => b.h)),
+        draw(x, y) { built.forEach((b, i) => b.draw(x + i * (colWidth + gap), y)); },
+      };
+    };
+    const title = (lines, size, withSpark) => w => {
+      const sparkSpace = withSpark ? size * 0.9 : 0;
+      const measure = s => lines.reduce((max, segments) => Math.max(max, segments.reduce((sum, [t, serif]) => {
+        font(serif ? 'italic 400' : '800', s, serif ? SERIF : SANS, serif ? -s * 0.02 : -s * 0.05);
+        return sum + ctx.measureText(t).width;
+      }, 0)), 0);
+      while (size > 40 && measure(size) > w - sparkSpace) size = Math.floor(size * 0.95);
+      const lineHeight = size * 0.98;
+      const h = lineHeight * (lines.length - 1) + size * 0.84;
+      return {
+        h,
+        draw(x, y) {
+          ctx.fillStyle = INK;
+          lines.forEach((segments, i) => {
+            let cx = x;
+            for (const [t, serif] of segments) {
+              font(serif ? 'italic 400' : '800', size, serif ? SERIF : SANS, serif ? -size * 0.02 : -size * 0.05);
+              ctx.fillText(t, cx, y + size * 0.78 + i * lineHeight);
+              cx += ctx.measureText(t).width;
+            }
+          });
+          if (withSpark) spark(x + w - size * 0.36, y + size * 0.36, size * 0.3, size * 0.075, INK);
+        },
+      };
+    };
+    const label = (value, size = 24 * k, alpha = 0.72) => w => ({
+      h: size,
+      draw(x, y) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = INK;
+        fit(value, '700', size, MONO, w, 0.12, 12);
+        ctx.fillText(value, x, y + size * 0.8);
+        ctx.restore();
+      },
+    });
+    const message = value => w => ({
+      h: 40 * k,
+      draw(x, y) {
+        ctx.fillStyle = INK;
+        fit(value, '500', 34 * k, SANS, w);
+        ctx.fillText(value, x, y + 32 * k);
+      },
+    });
+    const hero = ({ caption, value, sub, size }) => w => {
+      const inner = story ? 46 : 34;
+      const capSize = 24 * k;
+      const subSize = 30 * k;
+      const valueSize = fit(value, '800', size, SANS, w - inner * 2, -0.05, 32);
+      const h = inner * 2 + capSize + valueSize * 0.92 + (sub ? subSize + 20 * k : 0) + 14 * k;
+      return {
+        h,
+        draw(x, y) {
+          ctx.fillStyle = INK;
+          rect(x, y, w, h, story ? 40 : 30);
+          spark(x + w - inner - capSize * 0.45, y + inner + capSize * 0.42, capSize * 0.48, capSize * 0.14, card);
+          ctx.fillStyle = card;
+          ctx.save();
+          ctx.globalAlpha = 0.78;
+          fit(caption, '700', capSize, MONO, w - inner * 2 - capSize * 2, 0.12, 12);
+          ctx.fillText(caption, x + inner, y + inner + capSize * 0.8);
+          ctx.restore();
+          let cy = y + inner + capSize + 14 * k + valueSize * 0.78;
+          font('800', valueSize, SANS, -valueSize * 0.05);
+          ctx.fillText(value, x + inner, cy);
+          if (sub) {
+            cy += 20 * k + subSize;
+            ctx.save();
+            ctx.globalAlpha = 0.78;
+            fit(sub, '500', subSize, SANS, w - inner * 2);
+            ctx.fillText(sub, x + inner, cy - subSize * 0.15);
+            ctx.restore();
+          }
+        },
+      };
+    };
+    const ranked = ({ caption, entries, nameSize: baseName, rowHeight: baseRow, startRank = 1, max }) => w => {
+      const rowHeight = baseRow * boost;
+      const nameSize = baseName * Math.min(boost, 1.15);
+      const top = max ?? Math.max(...entries.map(e => e.value), 1);
+      const head = caption ? 24 * k + 22 * k : 0;
+      const barH = Math.max(6, Math.round(nameSize * 0.2));
+      return {
+        h: head + entries.length * rowHeight - (rowHeight - nameSize - barH - nameSize * 0.42),
+        draw(x, y) {
+          if (caption) label(caption)(w).draw(x, y);
+          entries.forEach(({ name, value, display }, i) => {
+            const top0 = y + head + i * rowHeight;
+            const base = top0 + nameSize * 0.82;
+            const rankText = String(startRank + i).padStart(2, '0');
+            ctx.fillStyle = INK;
+            ctx.save();
+            ctx.globalAlpha = 0.55;
+            font('700', Math.max(14, nameSize * 0.52), MONO, 1);
+            ctx.fillText(rankText, x, base);
+            const rankWidth = ctx.measureText('00').width + nameSize * 0.4;
+            ctx.restore();
+            font('800', nameSize * 0.78, SANS, -nameSize * 0.02);
+            const valueWidth = ctx.measureText(display).width;
+            ctx.textAlign = 'right';
+            ctx.fillText(display, x + w, base);
+            ctx.textAlign = 'left';
+            font('700', nameSize, SANS, -nameSize * 0.03);
+            ctx.fillText(ellipsize(name, w - rankWidth - valueWidth - 16), x + rankWidth, base);
+            const barY = top0 + nameSize + nameSize * 0.42;
+            ctx.save();
+            ctx.globalAlpha = 0.14;
+            rect(x + rankWidth, barY, w - rankWidth, barH, barH / 2);
+            ctx.restore();
+            rect(x + rankWidth, barY, Math.max(barH, (w - rankWidth) * value / top), barH, barH / 2);
+          });
+        },
+      };
+    };
+    const tiles = (items, columns, baseTile, baseValue) => w => {
+      const tileHeight = baseTile * Math.min(boost, 1.3);
+      const valueSize = baseValue * Math.min(boost, 1.12);
+      const gap = story ? 22 : 16;
+      const colWidth = (w - gap * (columns - 1)) / columns;
+      const rows = Math.ceil(items.length / columns);
+      const inner = story ? 34 : 24;
+      return {
+        h: rows * tileHeight + (rows - 1) * gap,
+        draw(x, y) {
+          items.forEach(([caption, value], i) => {
+            const tx = x + (i % columns) * (colWidth + gap);
+            const ty = y + Math.floor(i / columns) * (tileHeight + gap);
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 0.38;
+            rect(tx, ty, colWidth, tileHeight, story ? 30 : 22);
+            ctx.restore();
+            ctx.fillStyle = INK;
+            const size = fit(value, '800', valueSize, SANS, colWidth - inner * 2, -0.05, 24);
+            ctx.fillText(value, tx + inner, ty + inner + size * 0.8);
+            ctx.save();
+            ctx.globalAlpha = 0.7;
+            fit(caption.toUpperCase(), '700', 21 * k + 2, MONO, colWidth - inner * 2, 0.1, 11);
+            ctx.fillText(caption.toUpperCase(), tx + inner, ty + tileHeight - inner);
+            ctx.restore();
+          });
+        },
+      };
+    };
+
+    // Background
+    ctx.fillStyle = card;
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = '#1c1d19';
+    const glow = ctx.createRadialGradient(width * 0.15, 0, 0, width * 0.15, 0, height * 0.75);
+    glow.addColorStop(0, 'rgba(255,255,255,0.42)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
 
-    function text(value, x, y, font, maxWidth = contentWidth) {
-      ctx.font = font;
-      ctx.fillText(value, x, y, maxWidth);
-    }
-
-    function line(y) {
-      ctx.globalAlpha = 0.38;
-      ctx.fillRect(inset, y, contentWidth, 2);
-      ctx.globalAlpha = 1;
-    }
-
-    text('AI WRAPPED  ✳', inset, 105, story ? '700 31px Arial' : '700 26px Arial');
+    // Header
+    const pillH = story ? 60 : 48;
+    const pillSize = story ? 24 : 19;
+    font('800', pillSize, MONO, pillSize * 0.14);
+    const pillText = 'AI WRAPPED';
+    const pillW = ctx.measureText(pillText).width + pillH * 1.55;
+    ctx.fillStyle = INK;
+    rect(pad, pad, pillW, pillH, pillH / 2);
+    spark(pad + pillH * 0.5, pad + pillH / 2, pillH * 0.17, pillH * 0.055, card);
+    ctx.fillStyle = card;
+    ctx.fillText(pillText, pad + pillH * 0.86, pad + pillH / 2 + pillSize * 0.36);
+    ctx.fillStyle = INK;
+    font('700', pillSize, MONO, pillSize * 0.12);
     ctx.textAlign = 'right';
-    text(displayYear(), width - inset, 105, story ? '700 27px Arial' : '700 23px Arial');
+    ctx.fillText(displayYear(), width - pad, pad + pillH / 2 + pillSize * 0.36);
     ctx.textAlign = 'left';
 
-    if (showTeam) {
-      const titleY = story ? 460 : 245;
-      text('YOUR AI TEAM', inset, titleY, story ? '700 105px Arial' : '700 86px Arial');
-      text('SESSIONS BY TOOL', inset, titleY + 62, story ? '700 30px Arial' : '700 24px Arial');
-      if (!team.length) text('Session counts by tool are unavailable.', inset, titleY + 142, '500 32px Arial');
-      team.forEach(({ name, sessions }, index) => {
-        const y = titleY + 145 + index * (story ? 157 : 110);
-        text(name, inset, y, story ? '700 49px Arial' : '700 38px Arial', contentWidth * 0.75);
-        ctx.textAlign = 'right';
-        text(formatNumber(sessions), width - inset, y, story ? '700 49px Arial' : '700 38px Arial', contentWidth * 0.25);
-        ctx.textAlign = 'left';
-        ctx.globalAlpha = 0.18;
-        ctx.fillRect(inset, y + 20, contentWidth, story ? 17 : 12);
-        ctx.globalAlpha = 1;
-        ctx.fillRect(inset, y + 20, contentWidth * sessions / (team[0].sessions || 1), story ? 17 : 12);
+    // Footer
+    const footSize = story ? 22 : 17;
+    const footerTop = height - pad - footSize - (story ? 26 : 20);
+    hairline(pad, footerTop, contentWidth);
+    ctx.fillStyle = INK;
+    font('700', footSize, MONO, footSize * 0.08);
+    ctx.fillText('made by caress.dev', pad, height - pad);
+    ctx.textAlign = 'right';
+    ctx.fillText(footer, width - pad, height - pad);
+    ctx.textAlign = 'left';
+
+    // Content
+    const blocks = [];
+    const twoLines = (a, b) => story ? title([a, b], 168, true) : title([[...a, ...b]], 92, true);
+    if (cardType === 'summary') {
+      const tokens = stats.find(stat => stat.id === 'tokens');
+      const statTiles = stats.filter(stat => stat.id !== 'tokens').map(({ id, label: caption, value }) =>
+        [caption, id === 'active-time' ? activeHours(value) : formatNumber(value)]);
+      const tokenHero = tokens && hero({
+        caption: 'OUTPUT TOKENS', value: formatCompact(tokens.value),
+        sub: `${formatNumber(tokens.value)} tokens generated`, size: story ? 190 : 104,
       });
+      const lists = highlights.map(({ label: caption, entries }) => ranked({
+        caption,
+        entries: entries.map(({ name, value, displayValue }) => ({ name, value, display: displayValue })),
+        nameSize: story ? (highlights.length > 1 ? 34 : 42) : 25,
+        rowHeight: story ? (highlights.length > 1 ? 74 : 86) : 52,
+      }));
+      blocks.push(twoLines([['Your AI ']], [['summary.', true]]));
+      if (story) {
+        if (tokenHero) blocks.push(tokenHero);
+        if (lists.length) blocks.push(row(lists, 44));
+        if (statTiles.length) blocks.push(tiles(statTiles, 2, 172, 74));
+      } else {
+        const left = stack([tokenHero, statTiles.length && tiles(statTiles, 2, 116, 48)], 16);
+        const right = stack(lists, 34);
+        const cols = [tokenHero || statTiles.length ? left : null, lists.length ? right : null];
+        if (cols.some(Boolean)) blocks.push(row(cols, 40));
+      }
+    } else if (cardType === 'team') {
+      blocks.push(twoLines([['Your AI ']], [['team.', true]]));
+      if (team.length) {
+        const total = metric('sessions');
+        const share = total ? ` · ${Math.round(team[0].sessions / total * 100)}% of all sessions` : '';
+        blocks.push(hero({ caption: 'MOST USED TOOL', value: team[0].name,
+          sub: `${formatNumber(team[0].sessions)} sessions${share}`, size: story ? 132 : 76 }));
+        blocks.push(ranked({
+          caption: 'SESSIONS BY TOOL',
+          entries: team.map(({ name, sessions }) => ({ name, value: sessions, display: formatNumber(sessions) })),
+          nameSize: story ? 50 : 30, rowHeight: story ? 122 : 62,
+        }));
+      } else blocks.push(message('Session counts by tool are unavailable.'));
+    } else if (cardType === 'models') {
+      blocks.push(twoLines([['Top ']], [['models.', true]]));
+      if (models.length) {
+        const [first, ...rest] = models;
+        blocks.push(hero({ caption: `#1 BY ${ranking.unit.toUpperCase()}`, value: first.model,
+          sub: `${formatNumber(first.value)} ${ranking.unit}`, size: story ? 132 : 76 }));
+        const shown = rest.slice(0, story ? 9 : 4);
+        if (shown.length) blocks.push(ranked({
+          caption: 'THE REST OF THE LINEUP',
+          entries: shown.map(({ model, value }) => ({ name: model, value, display: formatCompact(value) })),
+          nameSize: story ? 42 : 28, rowHeight: story ? 96 : 60, startRank: 2, max: first.value,
+        }));
+      } else blocks.push(message('No comparable model ranking available.'));
     } else {
-      const middle = story ? 650 : 250;
-      text('Look what', inset, middle, story ? '700 116px Arial' : '700 104px Arial');
-      text('we made.', inset, middle + (story ? 119 : 106), story ? 'italic 118px Georgia' : 'italic 105px Georgia');
-
-      const highlightsY = middle + (story ? 205 : 181);
-      if (highlights.length) {
-        line(highlightsY);
-        const columnWidth = story ? contentWidth : contentWidth / highlights.length;
-        highlights.forEach(({ label, entries }, index) => {
-          const x = story ? inset : inset + columnWidth * index;
-          const rowY = story ? highlightsY + index * (highlights[0].entries.length > 3 ? 340 : 272) : highlightsY;
-          const maxWidth = story ? columnWidth : columnWidth - 24;
-          if (story && index > 0) line(rowY);
-          text(label, x, rowY + 55, story ? '700 28px Arial' : '700 21px Arial', maxWidth);
-          entries.forEach(({ name, displayValue }, rank) => {
-            const y = rowY + 105 + rank * (story ? 51 : 43);
-            text(String(rank + 1), x, y, story ? '700 30px Arial' : '700 25px Arial', story ? 30 : 25);
-            const countFont = story ? '700 30px Arial' : '700 24px Arial';
-            ctx.font = countFont;
-            const countWidth = ctx.measureText(displayValue).width;
-            text(name, x + 37, y, story ? '700 44px "Space Grotesk", Arial' : '700 36px "Space Grotesk", Arial', maxWidth - countWidth - 53);
-            text(displayValue, x + maxWidth - countWidth, y, countFont, countWidth);
-          });
-        });
-      }
-
-      if (stats.length) {
-        const statsY = height - 270;
-        line(statsY);
-        const columnWidth = contentWidth / stats.length;
-        stats.forEach(({ id, label, value }, index) => {
-          const x = inset + columnWidth * index;
-          text(id === 'tokens' ? formatCompact(value) : formatNumber(value), x, statsY + 82, story ? '700 74px Arial' : '700 64px Arial', columnWidth - 20);
-          text(label, x, statsY + 120, story ? '700 23px Arial' : '700 19px Arial', columnWidth - 20);
-        });
-      }
-
+      blocks.push(twoLines([['Your time ']], [['with AI.', true]]));
+      const times = timeMetrics();
+      if (times.length) blocks.push(tiles(times, 2, story ? 236 : 156, story ? 92 : 58));
+      else blocks.push(message('Time metrics are unavailable for this report.'));
     }
 
-    line(height - 100);
-    text('created by devcaress', inset, height - 57, story ? '700 22px Arial' : '700 18px Arial');
-    ctx.textAlign = 'right';
-    text(footer, width - inset, height - 57, story ? '700 22px Arial' : '700 18px Arial');
-    canvas.toBlob(blob => {
-      if (!blob) {
-        $('status').textContent = 'Could not generate the image.';
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `ai-wrapped-${showTeam ? "team-" : ""}${format}.png`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, 'image/png');
+    const top = pad + pillH + (story ? 70 : 44);
+    const bottom = footerTop - (story ? 56 : 36);
+    const available = bottom - top;
+    const minGap = story ? 56 : 34;
+    const maxGap = story ? 96 : 52;
+    const measure = () => blocks.map(b => b(contentWidth));
+    const stackHeight = list => list.reduce((sum, b) => sum + b.h, 0) + maxGap * (list.length - 1);
+    // Sparse cards: let rows and tiles grow so the content fills the card evenly.
+    while (boost < 1.6) {
+      boost += 0.05;
+      if (stackHeight(measure()) > available) { boost -= 0.05; break; }
+    }
+    let built = measure();
+    let total = built.reduce((sum, b) => sum + b.h, 0);
+    let scale = 1;
+    if (total + minGap * (built.length - 1) > available) {
+      scale = available / (total + minGap * (built.length - 1));
+      built = blocks.map(b => b(contentWidth / scale));
+      total = built.reduce((sum, b) => sum + b.h, 0);
+    }
+    const spare = available / scale - total;
+    const gap = built.length > 1 ? Math.min(spare / (built.length - 1), maxGap) : 0;
+    let y = (top + Math.max(0, spare - gap * (built.length - 1)) * 0.45 * scale) / scale;
+    ctx.save();
+    ctx.scale(scale, scale);
+    for (const b of built) { b.draw(pad / scale, y); y += b.h + gap; }
+    ctx.restore();
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  }
+
+  async function makeCardImage() {
+    const cardType = cards[cardIndex].type;
+    const format = $('format').value;
+    const canvas = $('card-canvas');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw Error('Could not generate the image.');
+    return new File([blob], `ai-wrapped-${cardType === 'summary' ? '' : cardType + '-'}${format}.png`, {type: 'image/png'});
+  }
+
+  function downloadImage(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Anonymous count: requests an empty file on this site. Sends none of the summary.
+  function countImage(kind) {
+    if (data === demo || !['http:', 'https:'].includes(window.location.protocol)) return;
+    fetch(new URL(`e/${kind}.txt`, window.location.href), {cache: 'no-store', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer'}).catch(() => {});
+  }
+
+  $('download').addEventListener('click', async () => {
+    if (!data) return;
+    $('share-status').textContent = '';
+    try {
+      downloadImage(await makeCardImage());
+      countImage('download');
+    } catch {
+      $('share-status').textContent = 'Could not generate the image.';
+    }
   });
-  $('year-pill').textContent=`${new Date().getFullYear()} EDITION`;render();
+
+  $('share-card').addEventListener('click', async () => {
+    if (!data) return;
+    const button = $('share-card');
+    const status = $('share-status');
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      const file = await makeCardImage();
+      const share = {files: [file], title: 'AI Wrapped', text: shareText};
+      if (navigator.share && navigator.canShare?.(share)) {
+        await navigator.share(share);
+        countImage('share');
+      } else {
+        downloadImage(file);
+        countImage('download');
+        status.textContent = 'Image downloaded. Attach it to your post.';
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') status.textContent = 'Could not share the image. Use Download PNG to attach it to your post.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  const shareText = 'My year in AI ✳ Made with AI Wrapped by caress.dev';
+  const sitePath = window.location.pathname.replace(/index\.html$/, '');
+  const publicPage = new URL(window.location.href);
+  publicPage.pathname = sitePath;
+  publicPage.search = '';
+  publicPage.hash = '';
+  $('share-x').href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({text: shareText, url: publicPage.href});
+  $('share-linkedin').href = 'https://www.linkedin.com/sharing/share-offsite/?' + new URLSearchParams({url: publicPage.href});
+  $('copyright-year').textContent = new Date().getFullYear();
+  load(demo, 'Showing example data');
+  const summaryPrefix = '#wrapped=';
+  if (window.location.hash.startsWith(summaryPrefix)) {
+    const encoded = window.location.hash.slice(summaryPrefix.length);
+    history.replaceState(history.state, '', sitePath + window.location.search);
+    try {
+      if (encoded.length > 4096) throw Error('Summary is too large.');
+      load(JSON.parse(decodeURIComponent(encoded)), 'Summary loaded locally');
+    } catch {
+      $('status').classList.add('error');
+      $('status').textContent = 'Could not open this summary. Choose your results JSON instead.';
+      $('manual-import').open = true;
+    }
+  }
 })();
