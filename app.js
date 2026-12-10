@@ -161,7 +161,12 @@
     $('card-sources').textContent = footer;
     $('preview-card').className=`preview-card ${theme} ${$('format').value==='story'?'story':''}`;
     $('results').hidden = !data;
-    $('download').disabled = !data;
+    const exportLocked = !data || data === demo;
+    const lockHint = 'Load your summary to download or share your card.';
+    $('download').disabled = exportLocked;
+    $('share-card').disabled = exportLocked;
+    if (exportLocked) $('share-status').textContent = lockHint;
+    else if ($('share-status').textContent === lockHint) $('share-status').textContent = '';
     drawCard($('card-canvas'));
     $('file-label').textContent = data && data !== demo ? 'Open another summary' : 'Open your summary';
   };
@@ -563,7 +568,7 @@
   }
 
   $('download').addEventListener('click', async () => {
-    if (!data) return;
+    if (!data || data === demo) return;
     $('share-status').textContent = '';
     try {
       downloadImage(await makeCardImage());
@@ -574,7 +579,7 @@
   });
 
   $('share-card').addEventListener('click', async () => {
-    if (!data) return;
+    if (!data || data === demo) return;
     const button = $('share-card');
     const status = $('share-status');
     button.disabled = true;
@@ -593,7 +598,7 @@
     } catch (error) {
       if (error.name !== 'AbortError') status.textContent = 'Could not share the image. Use Download PNG to attach it to your post.';
     } finally {
-      button.disabled = false;
+      button.disabled = data === demo;
     }
   });
 
