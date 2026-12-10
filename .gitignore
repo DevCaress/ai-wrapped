@@ -1,0 +1,4 @@
+/ai-wrapped-results*.json
+/LOCAL_HISTORY.md
+__pycache__/
+.DS_Store
