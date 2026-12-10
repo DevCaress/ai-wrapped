@@ -1,101 +1,167 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How AI Wrapped handles your data: what it reads, what it never collects and how to reach us.">
-  <title>Privacy Notice · AI Wrapped</title>
+  <meta name="description" content="Cómo maneja AI Wrapped tus datos: qué lee, qué nunca recopila y cómo contactarnos.">
+  <title data-i18n="meta.privacyTitle">Aviso de privacidad · AI Wrapped</title>
   <link rel="canonical" href="https://ai-wrapped.caress.dev/privacy.html">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="AI Wrapped by caress.dev">
   <meta property="og:url" content="https://ai-wrapped.caress.dev/privacy.html">
-  <meta property="og:title" content="Privacy Notice · AI Wrapped">
-  <meta property="og:description" content="How AI Wrapped handles your data: it runs locally, collects no histories and uses no cookies or analytics.">
+  <meta property="og:title" content="Aviso de privacidad · AI Wrapped">
+  <meta property="og:description" content="Cómo maneja AI Wrapped tus datos: corre en tu computadora, no recopila historiales y no usa cookies ni analítica.">
   <meta property="og:image" content="https://ai-wrapped.caress.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AI Wrapped: Meet your year in AI. A lime summary card showing a year of AI coding activity.">
+  <meta property="og:image:alt" content="AI Wrapped: Conoce tu año en IA. Una tarjeta de resumen color lima con un año de actividad de programación con IA.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Privacy Notice · AI Wrapped">
-  <meta name="twitter:description" content="How AI Wrapped handles your data: it runs locally, collects no histories and uses no cookies or analytics.">
+  <meta name="twitter:title" content="Aviso de privacidad · AI Wrapped">
+  <meta name="twitter:description" content="Cómo maneja AI Wrapped tus datos: corre en tu computadora, no recopila historiales y no usa cookies ni analítica.">
   <meta name="twitter:image" content="https://ai-wrapped.caress.dev/og-image.png">
-  <meta name="twitter:image:alt" content="AI Wrapped: Meet your year in AI. A lime summary card showing a year of AI coding activity.">
+  <meta name="twitter:image:alt" content="AI Wrapped: Conoce tu año en IA. Una tarjeta de resumen color lima con un año de actividad de programación con IA.">
   <meta name="theme-color" content="#11130f">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=legal-2">
+  <link rel="stylesheet" href="styles.css?v=lang-1">
 </head>
 <body>
-  <header class="site-header" aria-label="Site header">
-    <div class="brand-group"><a class="brand" href="./"><span>✳</span> AI WRAPPED</a><a class="by-line" href="https://caress.dev" target="_blank" rel="noopener">by caress.dev</a></div>
-    <a class="outline-button github-link" href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  <header class="site-header" aria-label="Encabezado del sitio" data-i18n-aria="header.label">
+    <div class="brand-group"><a class="brand" href="./"><span>✳</span> AI WRAPPED</a><a class="by-line" href="https://caress.dev" target="_blank" rel="noopener" data-i18n="header.by">por caress.dev</a></div>
+    <div class="header-actions">
+      <button class="outline-button lang-toggle" id="lang-toggle" type="button" lang="en" aria-label="View in English">EN</button>
+      <a class="outline-button github-link" href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
   </header>
   <main class="workspace legal">
-    <a class="legal-back" href="./">← Back to AI Wrapped</a>
-    <span class="section-kicker">PRIVACY NOTICE</span>
-    <h1>Your data <em>stays yours.</em></h1>
-    <p class="legal-updated">Last updated: December 10, 2026</p>
+    <a class="legal-back" href="./" data-i18n="legal.back">← Volver a AI Wrapped</a>
+    <span class="section-kicker" data-i18n="legal.kicker">AVISO DE PRIVACIDAD</span>
+    <h1 data-i18n-html="legal.title">Tus datos <em>siguen siendo tuyos.</em></h1>
+    <p class="legal-updated" data-i18n="legal.updated">Última actualización: 10 de diciembre de 2026</p>
 
-    <section>
-      <h2>Who we are</h2>
-      <p>AI Wrapped is an independent, open-source project built and run by DevCaress (<a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a>). This notice explains what happens to your information when you visit this site or use the AI Wrapped collector.</p>
-    </section>
+    <div data-lang="es">
+      <section>
+        <h2>Quiénes somos</h2>
+        <p>AI Wrapped es un proyecto independiente y de código abierto, creado y operado por DevCaress (<a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a>). Este aviso explica qué pasa con tu información cuando visitas este sitio o usas el recolector de AI Wrapped.</p>
+      </section>
 
-    <section>
-      <h2>The short version</h2>
-      <ul>
-        <li>We do not collect, store or receive your AI histories, prompts, code or results.</li>
-        <li>There are no accounts, cookies, analytics, ads or tracking pixels.</li>
-        <li>Like any website, our hosting provider keeps basic technical logs of visits.</li>
-      </ul>
-    </section>
+      <section>
+        <h2>En resumen</h2>
+        <ul>
+          <li>No recopilamos, guardamos ni recibimos tus historiales de IA, prompts, código ni resultados.</li>
+          <li>No hay cuentas, cookies, analítica, anuncios ni píxeles de rastreo.</li>
+          <li>Como cualquier sitio web, nuestro proveedor de hosting guarda registros técnicos básicos de las visitas.</li>
+        </ul>
+      </section>
 
-    <section>
-      <h2>What runs on your computer</h2>
-      <p>The collector is a Python script that your coding agent downloads from this site and runs on your own machine. It reads only the tool histories you approve, opens them read-only and never modifies them.</p>
-      <p>It produces a results JSON with aggregate totals, such as sessions, active days, tokens, models and estimated time. The JSON does not include chat text, prompts or code, and it is saved only in a folder on your computer. We never receive it.</p>
-    </section>
+      <section>
+        <h2>Qué corre en tu computadora</h2>
+        <p>El recolector es un script de Python que tu agente de programación descarga de este sitio y ejecuta en tu propia computadora. Solo lee los historiales de las herramientas que tú apruebas, los abre en modo de solo lectura y nunca los modifica.</p>
+        <p>Genera un JSON de resultados con totales agregados, como sesiones, días activos, tokens, modelos y tiempo estimado. El JSON no incluye texto de chats, prompts ni código, y solo se guarda en una carpeta de tu computadora. Nunca lo recibimos.</p>
+      </section>
 
-    <section>
-      <h2>What happens in your browser</h2>
-      <p>When the collector opens AI Wrapped, it passes the summary in the part of the address after the <code>#</code> sign. Browsers do not send that part to the server. The page then removes it from the address bar.</p>
-      <p>If you upload your JSON manually, it is read by your browser and never uploaded. Your summary is not saved anywhere and is gone when you close or refresh the page. Card images are generated in your browser and only leave your device if you choose to download or share them.</p>
-    </section>
+      <section>
+        <h2>Qué pasa en tu navegador</h2>
+        <p>Cuando el recolector abre AI Wrapped, pasa el resumen en la parte de la dirección que va después del signo <code>#</code>. Los navegadores no envían esa parte al servidor. Después, la página la quita de la barra de direcciones.</p>
+        <p>Si subes tu JSON manualmente, lo lee tu navegador y nunca se sube. Tu resumen no se guarda en ningún lado y desaparece al cerrar o recargar la página. Las imágenes de las tarjetas se generan en tu navegador y solo salen de tu dispositivo si decides descargarlas o compartirlas.</p>
+      </section>
 
-    <section>
-      <h2>Technical logs from our hosting provider</h2>
-      <p>When you load this site, the hosting provider that serves it may automatically record technical information, such as your IP address, browser type, the pages requested and the time of the request. These logs are used only to deliver the site, keep it secure and diagnose problems. They are kept for the limited period set by the provider. We also count how many times the page opened by the collector is requested, to know roughly how many people generated their Wrapped. When you download or share a card, the page notifies this site so we can count how many images are created. These counts contain none of your summary and we do not store IP addresses; to prevent abuse, a one-way hash of your IP address is kept for at most one hour. We do not use them to identify you, build profiles or for marketing, and we do not sell or share them.</p>
-    </section>
+      <section>
+        <h2>Registros técnicos de nuestro proveedor de hosting</h2>
+        <p>Cuando cargas este sitio, el proveedor de hosting que lo sirve puede registrar automáticamente información técnica, como tu dirección IP, el tipo de navegador, las páginas solicitadas y la hora de la solicitud. Estos registros se usan solo para entregar el sitio, mantenerlo seguro y diagnosticar problemas. Se conservan durante el periodo limitado que define el proveedor. También contamos cuántas veces se solicita la página que abre el recolector, para saber aproximadamente cuántas personas generaron su Wrapped. Cuando descargas o compartes una tarjeta, la página avisa a este sitio para contar cuántas imágenes se crean. Estos conteos no contienen nada de tu resumen y no guardamos direcciones IP; para evitar abusos, se conserva un hash irreversible de tu dirección IP por un máximo de una hora. No los usamos para identificarte, crear perfiles ni para marketing, y no los vendemos ni los compartimos.</p>
+      </section>
 
-    <section>
-      <h2>Cookies and third parties</h2>
-      <p>This site does not use cookies or similar technologies, and it does not load fonts, scripts or embeds from other services.</p>
-      <p>The share buttons are plain links to X and LinkedIn, and the GitHub links go to github.com. Nothing is sent to those services unless you click them. Once you do, their own privacy policies apply.</p>
-    </section>
+      <section>
+        <h2>Cookies y terceros</h2>
+        <p>Este sitio no usa cookies ni tecnologías similares, y no carga fuentes, scripts ni contenido incrustado de otros servicios. Tu preferencia de idioma se guarda solo en tu navegador.</p>
+        <p>Los botones para compartir son enlaces simples a X y LinkedIn, y los enlaces de GitHub llevan a github.com. No se envía nada a esos servicios a menos que les des clic. Una vez que lo haces, aplican sus propias políticas de privacidad.</p>
+      </section>
 
-    <section>
-      <h2>Your rights</h2>
-      <p>Depending on where you live, you may have the right to access, rectify, cancel or object to the processing of your personal data (ARCO rights under Mexican law), and similar rights under laws such as the GDPR. Because we do not store personal data beyond the hosting logs described above, there is usually nothing for us to return or delete. You can still contact us with any request or question.</p>
-    </section>
+      <section>
+        <h2>Tus derechos</h2>
+        <p>Según donde vivas, puedes tener derecho a acceder, rectificar, cancelar u oponerte al tratamiento de tus datos personales (derechos ARCO conforme a la ley mexicana), y derechos similares bajo leyes como el RGPD. Como no guardamos datos personales más allá de los registros de hosting descritos arriba, normalmente no hay nada que devolver o borrar. Aun así, puedes contactarnos con cualquier solicitud o pregunta.</p>
+      </section>
 
-    <section>
-      <h2>Contact</h2>
-      <p>For privacy questions or requests, open an issue on <a href="https://github.com/DevCaress/ai-wrapped/issues" target="_blank" rel="noopener noreferrer">GitHub</a> or reach out through <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a>.</p>
-    </section>
+      <section>
+        <h2>Contacto</h2>
+        <p>Para preguntas o solicitudes sobre privacidad, abre un issue en <a href="https://github.com/DevCaress/ai-wrapped/issues" target="_blank" rel="noopener noreferrer">GitHub</a> o contáctanos a través de <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a>.</p>
+      </section>
 
-    <section>
-      <h2>Changes to this notice</h2>
-      <p>If the way AI Wrapped handles data changes, for example by adding analytics, we will update this notice and the date above before the change takes effect.</p>
-    </section>
+      <section>
+        <h2>Cambios a este aviso</h2>
+        <p>Si cambia la forma en que AI Wrapped maneja los datos, por ejemplo al agregar analítica, actualizaremos este aviso y la fecha de arriba antes de que el cambio entre en vigor.</p>
+      </section>
 
-    <section>
-      <h2>Trademarks</h2>
-      <p>AI Wrapped is an independent project and is not affiliated with or endorsed by Anthropic, OpenAI, Anysphere, Google, xAI or any other tool provider. Product names such as Claude Code, Codex, Cursor, Gemini CLI, OpenCode and Grok are trademarks of their respective owners and are used only to identify compatible tools.</p>
-    </section>
+      <section>
+        <h2>Marcas</h2>
+        <p>AI Wrapped es un proyecto independiente y no está afiliado ni respaldado por Anthropic, OpenAI, Anysphere, Google, xAI ni ningún otro proveedor de herramientas. Nombres de productos como Claude Code, Codex, Cursor, Gemini CLI, OpenCode y Grok son marcas de sus respectivos dueños y se usan solo para identificar herramientas compatibles.</p>
+      </section>
+    </div>
+    <div data-lang="en" hidden>
+      <section>
+        <h2>Who we are</h2>
+        <p>AI Wrapped is an independent, open-source project built and run by DevCaress (<a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a>). This notice explains what happens to your information when you visit this site or use the AI Wrapped collector.</p>
+      </section>
+
+      <section>
+        <h2>The short version</h2>
+        <ul>
+          <li>We do not collect, store or receive your AI histories, prompts, code or results.</li>
+          <li>There are no accounts, cookies, analytics, ads or tracking pixels.</li>
+          <li>Like any website, our hosting provider keeps basic technical logs of visits.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What runs on your computer</h2>
+        <p>The collector is a Python script that your coding agent downloads from this site and runs on your own machine. It reads only the tool histories you approve, opens them read-only and never modifies them.</p>
+        <p>It produces a results JSON with aggregate totals, such as sessions, active days, tokens, models and estimated time. The JSON does not include chat text, prompts or code, and it is saved only in a folder on your computer. We never receive it.</p>
+      </section>
+
+      <section>
+        <h2>What happens in your browser</h2>
+        <p>When the collector opens AI Wrapped, it passes the summary in the part of the address after the <code>#</code> sign. Browsers do not send that part to the server. The page then removes it from the address bar.</p>
+        <p>If you upload your JSON manually, it is read by your browser and never uploaded. Your summary is not saved anywhere and is gone when you close or refresh the page. Card images are generated in your browser and only leave your device if you choose to download or share them.</p>
+      </section>
+
+      <section>
+        <h2>Technical logs from our hosting provider</h2>
+        <p>When you load this site, the hosting provider that serves it may automatically record technical information, such as your IP address, browser type, the pages requested and the time of the request. These logs are used only to deliver the site, keep it secure and diagnose problems. They are kept for the limited period set by the provider. We also count how many times the page opened by the collector is requested, to know roughly how many people generated their Wrapped. When you download or share a card, the page notifies this site so we can count how many images are created. These counts contain none of your summary and we do not store IP addresses; to prevent abuse, a one-way hash of your IP address is kept for at most one hour. We do not use them to identify you, build profiles or for marketing, and we do not sell or share them.</p>
+      </section>
+
+      <section>
+        <h2>Cookies and third parties</h2>
+        <p>This site does not use cookies or similar technologies, and it does not load fonts, scripts or embeds from other services. Your language preference is stored only in your browser.</p>
+        <p>The share buttons are plain links to X and LinkedIn, and the GitHub links go to github.com. Nothing is sent to those services unless you click them. Once you do, their own privacy policies apply.</p>
+      </section>
+
+      <section>
+        <h2>Your rights</h2>
+        <p>Depending on where you live, you may have the right to access, rectify, cancel or object to the processing of your personal data (ARCO rights under Mexican law), and similar rights under laws such as the GDPR. Because we do not store personal data beyond the hosting logs described above, there is usually nothing for us to return or delete. You can still contact us with any request or question.</p>
+      </section>
+
+      <section>
+        <h2>Contact</h2>
+        <p>For privacy questions or requests, open an issue on <a href="https://github.com/DevCaress/ai-wrapped/issues" target="_blank" rel="noopener noreferrer">GitHub</a> or reach out through <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a>.</p>
+      </section>
+
+      <section>
+        <h2>Changes to this notice</h2>
+        <p>If the way AI Wrapped handles data changes, for example by adding analytics, we will update this notice and the date above before the change takes effect.</p>
+      </section>
+
+      <section>
+        <h2>Trademarks</h2>
+        <p>AI Wrapped is an independent project and is not affiliated with or endorsed by Anthropic, OpenAI, Anysphere, Google, xAI or any other tool provider. Product names such as Claude Code, Codex, Cursor, Gemini CLI, OpenCode and Grok are trademarks of their respective owners and are used only to identify compatible tools.</p>
+      </section>
+    </div>
   </main>
   <footer class="site-footer">
-    <p>© 2026 · Built by <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a> · <a href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="privacy.html">Privacy</a> · <a href="LICENSE">MIT License</a></p>
-    <p class="disclaimer">AI Wrapped is an independent project and is not affiliated with or endorsed by Anthropic, OpenAI, Anysphere, Google, xAI or any other tool provider. All trademarks belong to their respective owners.</p>
+    <p>© 2026 · <span data-i18n="footer.builtBy">Hecho por</span> <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a> · <a href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="privacy.html" data-i18n="footer.privacy">Privacidad</a> · <a href="LICENSE" data-i18n="footer.license">Licencia MIT</a></p>
+    <p class="disclaimer" data-i18n="footer.disclaimer">AI Wrapped es un proyecto independiente y no está afiliado ni respaldado por Anthropic, OpenAI, Anysphere, Google, xAI ni ningún otro proveedor de herramientas. Todas las marcas pertenecen a sus respectivos dueños.</p>
   </footer>
+  <script src="i18n.js?v=lang-1"></script>
 </body>
 </html>

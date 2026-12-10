@@ -1,131 +1,136 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Turn your Claude Code, Codex, Cursor and other coding-agent activity into a shareable card. Runs locally; nothing is uploaded.">
+  <meta name="description" content="Convierte tu actividad en Claude Code, Codex, Cursor y otros agentes de programación en una tarjeta para compartir. Corre en tu computadora; no se sube nada.">
   <title>AI Wrapped</title>
   <link rel="canonical" href="https://ai-wrapped.caress.dev/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="AI Wrapped by caress.dev">
   <meta property="og:url" content="https://ai-wrapped.caress.dev/">
-  <meta property="og:title" content="AI Wrapped · Meet your year in AI">
-  <meta property="og:description" content="Turn your Claude Code, Codex, Cursor and other coding-agent activity into a shareable card. Runs locally; nothing is uploaded.">
+  <meta property="og:title" content="AI Wrapped · Conoce tu año en IA">
+  <meta property="og:description" content="Convierte tu actividad en Claude Code, Codex, Cursor y otros agentes de programación en una tarjeta para compartir. Corre en tu computadora; no se sube nada.">
   <meta property="og:image" content="https://ai-wrapped.caress.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AI Wrapped: Meet your year in AI. A lime summary card showing a year of AI coding activity.">
+  <meta property="og:image:alt" content="AI Wrapped: Conoce tu año en IA. Una tarjeta de resumen color lima con un año de actividad de programación con IA.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AI Wrapped · Meet your year in AI">
-  <meta name="twitter:description" content="Turn your Claude Code, Codex, Cursor and other coding-agent activity into a shareable card. Runs locally; nothing is uploaded.">
+  <meta name="twitter:title" content="AI Wrapped · Conoce tu año en IA">
+  <meta name="twitter:description" content="Convierte tu actividad en Claude Code, Codex, Cursor y otros agentes de programación en una tarjeta para compartir. Corre en tu computadora; no se sube nada.">
   <meta name="twitter:image" content="https://ai-wrapped.caress.dev/og-image.png">
-  <meta name="twitter:image:alt" content="AI Wrapped: Meet your year in AI. A lime summary card showing a year of AI coding activity.">
+  <meta name="twitter:image:alt" content="AI Wrapped: Conoce tu año en IA. Una tarjeta de resumen color lima con un año de actividad de programación con IA.">
   <meta name="theme-color" content="#11130f">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=simple-card-controls">
+  <link rel="stylesheet" href="styles.css?v=lang-1">
 </head>
 <body>
-  <header class="site-header" aria-label="Site header">
-    <div class="brand-group"><a class="brand" href="#top"><span>✳</span> AI WRAPPED</a><a class="by-line" href="https://caress.dev" target="_blank" rel="noopener">by caress.dev</a></div>
-    <a class="outline-button github-link" href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  <header class="site-header" aria-label="Encabezado del sitio" data-i18n-aria="header.label">
+    <div class="brand-group"><a class="brand" href="#top"><span>✳</span> AI WRAPPED</a><a class="by-line" href="https://caress.dev" target="_blank" rel="noopener" data-i18n="header.by">por caress.dev</a></div>
+    <div class="header-actions">
+      <button class="outline-button lang-toggle" id="lang-toggle" type="button" lang="en" aria-label="View in English">EN</button>
+      <a class="outline-button github-link" href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
   </header>
   <main class="workspace" id="top">
     <header class="page-heading">
       <div class="hero-copy">
-        <span class="eyebrow"><span>✳</span> YOUR YEAR, REIMAGINED</span>
-        <h1>Meet your year <em>in AI.</em></h1>
-        <p>All the ideas, late nights, and breakthroughs. Turn your AI activity into a story worth sharing.</p>
-        <div class="hero-note"><span>↓</span> YOUR WRAPPED STARTS HERE</div>
+        <span class="eyebrow"><span>✳</span> <span data-i18n="hero.eyebrow">TU AÑO, REIMAGINADO</span></span>
+        <h1 data-i18n-html="hero.title">Conoce tu año <em>en IA.</em></h1>
+        <p data-i18n="hero.text">Todas las ideas, las desveladas y los grandes avances. Convierte tu actividad con IA en una historia que vale la pena compartir.</p>
+        <div class="hero-note"><span>↓</span> <span data-i18n="hero.note">TU WRAPPED EMPIEZA AQUÍ</span></div>
       </div>
-      <div class="hero-art" aria-hidden="true"><div class="art-card art-card-back"></div><div class="art-card art-card-front"><div class="art-top">AI WRAPPED <span>✳</span></div><div class="art-title">A year of<br><em>making</em><br>things.</div><div class="art-bottom">YOUR AI STORY <span>↗</span></div></div><span class="art-spark">✳</span></div>
+      <div class="hero-art" aria-hidden="true"><div class="art-card art-card-back"></div><div class="art-card art-card-front"><div class="art-top">AI WRAPPED <span>✳</span></div><div class="art-title" data-i18n-html="hero.artTitle">Un año<br><em>creando</em><br>cosas.</div><div class="art-bottom"><span data-i18n="hero.artBottom">TU HISTORIA CON IA</span> <span>↗</span></div></div><span class="art-spark">✳</span></div>
     </header>
 
-    <section id="studio" aria-label="Open your summary">
-      <div class="studio-heading"><div><span class="section-kicker">01 / GET STARTED</span><h2>Your story awaits.</h2><p>Copy the prompt and paste it into your coding agent. It will create your summary and open it here automatically.</p></div><span class="studio-star" aria-hidden="true">✳</span></div>
+    <section id="studio" aria-label="Abre tu resumen" data-i18n-aria="studio.label">
+      <div class="studio-heading"><div><span class="section-kicker" data-i18n="studio.kicker">01 / EMPIEZA</span><h2 data-i18n="studio.title">Tu historia te espera.</h2><p data-i18n="studio.text">Copia el prompt y pégalo en tu agente de programación. Creará tu resumen y lo abrirá aquí automáticamente.</p></div><span class="studio-star" aria-hidden="true">✳</span></div>
       <div class="import-panel" id="import-panel">
         <div class="prompt-primary">
-          <button id="copy-prompt" class="download prompt-button" type="button">Copy prompt <span aria-hidden="true">↗</span></button>
-          <a href="PROMPT_AI_WRAPPED.md" target="_blank" rel="noopener">View prompt</a>
+          <button id="copy-prompt" class="download prompt-button" type="button"><span data-i18n="prompt.copy">Copiar prompt</span> <span aria-hidden="true">↗</span></button>
+          <a href="PROMPT_AI_WRAPPED.md" target="_blank" rel="noopener" data-i18n="prompt.view">Ver prompt</a>
           <p id="prompt-status" role="status"></p>
         </div>
         <details class="help" id="manual-import">
-          <summary>Summary didn't open? Upload your JSON</summary>
+          <summary data-i18n="import.summary">¿No se abrió tu resumen? Sube tu JSON</summary>
           <div class="help-content">
-            <p>Choose the results JSON saved by your agent.</p>
+            <p data-i18n="import.text">Elige el JSON de resultados que guardó tu agente.</p>
             <label class="dropzone" id="dropzone">
               <input id="file-input" type="file" accept=".json,application/json">
               <span class="upload-icon" aria-hidden="true">↗</span>
-              <strong id="file-label">Open your summary</strong>
-              <span>Choose or drop your results JSON</span>
+              <strong id="file-label">Abre tu resumen</strong>
+              <span data-i18n="import.drop">Elige o arrastra tu JSON de resultados</span>
             </label>
           </div>
         </details>
       </div>
       <p class="status" id="status" role="status"></p>
 
-      <section id="results" class="results" aria-label="Activity summary" hidden>
+      <section id="results" class="results" aria-label="Resumen de actividad" data-i18n-aria="results.label" hidden>
         <div class="result-toolbar">
-          <select id="format" aria-label="Image format">
-            <option value="story">Story · 1080 × 1920</option>
-            <option value="square">Square · 1080 × 1080</option>
+          <select id="format" aria-label="Formato de imagen" data-i18n-aria="results.format">
+            <option value="story" data-i18n="results.story">Historia · 1080 × 1920</option>
+            <option value="square" data-i18n="results.square">Cuadrado · 1080 × 1080</option>
           </select>
-          <button class="download" id="download" type="button" disabled>Download PNG</button>
+          <button class="download" id="download" type="button" disabled data-i18n="results.download">Descargar PNG</button>
         </div>
         <fieldset class="card-palette">
-          <legend>Card color</legend>
+          <legend data-i18n="results.color">Color de la tarjeta</legend>
           <div class="themes">
-            <button class="theme active" data-theme="lime" type="button" aria-pressed="true" aria-label="Lime"></button>
-            <button class="theme" data-theme="lavender" type="button" aria-pressed="false" aria-label="Lavender"></button>
-            <button class="theme" data-theme="coral" type="button" aria-pressed="false" aria-label="Coral"></button>
-            <button class="theme" data-theme="blue" type="button" aria-pressed="false" aria-label="Blue"></button>
-            <button class="theme" data-theme="cream" type="button" aria-pressed="false" aria-label="Cream"></button>
+            <button class="theme active" data-theme="lime" type="button" aria-pressed="true" aria-label="Lima" data-i18n-aria="theme.lime"></button>
+            <button class="theme" data-theme="lavender" type="button" aria-pressed="false" aria-label="Lavanda" data-i18n-aria="theme.lavender"></button>
+            <button class="theme" data-theme="coral" type="button" aria-pressed="false" aria-label="Coral" data-i18n-aria="theme.coral"></button>
+            <button class="theme" data-theme="blue" type="button" aria-pressed="false" aria-label="Azul" data-i18n-aria="theme.blue"></button>
+            <button class="theme" data-theme="cream" type="button" aria-pressed="false" aria-label="Crema" data-i18n-aria="theme.cream"></button>
           </div>
         </fieldset>
-        <div class="card-navigation" role="group" aria-label="Choose a card">
-          <button class="outline-button" id="previous-card" type="button" aria-label="Previous card" aria-controls="preview-card">←</button>
-          <span id="active-card-name" aria-live="polite">Year summary</span>
-          <button class="outline-button" id="next-card" type="button" aria-label="Next card" aria-controls="preview-card">→</button>
+        <div class="card-navigation" role="group" aria-label="Elige una tarjeta" data-i18n-aria="nav.label">
+          <button class="outline-button" id="previous-card" type="button" aria-label="Tarjeta anterior" data-i18n-aria="nav.previous" aria-controls="preview-card">←</button>
+          <span id="active-card-name" aria-live="polite">Resumen del año</span>
+          <button class="outline-button" id="next-card" type="button" aria-label="Tarjeta siguiente" data-i18n-aria="nav.next" aria-controls="preview-card">→</button>
         </div>
         <div class="preview-card" id="preview-card">
           <canvas id="card-canvas" aria-hidden="true"></canvas>
           <div class="card-description">
             <div class="card-top"><span>AI WRAPPED <b>✳</b></span><span id="card-year"></span></div>
             <div class="card-middle" id="summary-middle">
-              <h2 class="card-title">Your AI <em>summary.</em></h2>
+              <h2 class="card-title" data-i18n-html="card.summaryTitle">Tu resumen <em>de IA.</em></h2>
               <div class="card-highlights" id="card-highlights">
                 <div class="card-highlight" id="model-block"><span id="card-model-label"></span><ol class="model-list" id="card-model-list"></ol></div>
                 <div class="card-highlight" id="tool-block"><span id="card-tool-label"></span><ol class="model-list" id="card-tool-list"></ol></div>
               </div>
-              <div id="tokens-block"><strong id="card-tokens"></strong><span>Output tokens</span></div>
+              <div id="tokens-block"><strong id="card-tokens"></strong><span data-i18n="stat.tokens">Tokens de salida</span></div>
             </div>
             <div class="card-middle" id="team-middle" hidden>
-              <h2 class="card-title">Your AI team</h2>
-              <p class="team-caption">Sessions by tool</p>
+              <h2 class="card-title" data-i18n="card.team">Tu equipo de IA</h2>
+              <p class="team-caption" data-i18n="card.sessionsByTool">Sesiones por herramienta</p>
               <ol id="team-list" class="team-list"></ol>
-              <p id="team-empty" class="team-caption" hidden>Session counts by tool are unavailable.</p>
+              <p id="team-empty" class="team-caption" hidden data-i18n="card.noTeam">No hay conteos de sesiones por herramienta.</p>
             </div>
             <div class="card-middle" id="models-middle" hidden>
-              <h2 class="card-title">Top models</h2>
+              <h2 class="card-title" data-i18n="card.models">Top modelos</h2>
               <p class="team-caption" id="models-caption"></p>
               <ol class="team-list" id="models-list"></ol>
             </div>
             <div class="card-middle" id="time-middle" hidden>
-              <h2 class="card-title">Your time with AI</h2>
+              <h2 class="card-title" data-i18n="card.time">Tu tiempo con IA</h2>
               <dl class="time-list" id="time-list"></dl>
-              <p class="team-caption" id="time-empty" hidden>Time metrics are unavailable for this report.</p>
+              <p class="team-caption" id="time-empty" hidden data-i18n="card.noTime">Este reporte no tiene métricas de tiempo.</p>
             </div>
             <div class="card-stats" id="card-stats">
-              <div id="days-block"><strong id="card-days"></strong><span>Active days</span></div>
-              <div id="sessions-block"><strong id="card-sessions"></strong><span>Sessions</span></div>
-              <div id="active-time-block"><strong id="card-active-time"></strong><span>Active time · est.</span></div>
-              <div id="tools-block"><strong id="card-tools"></strong><span>Tools included</span></div>
+              <div id="days-block"><strong id="card-days"></strong><span data-i18n="stat.days">Días activos</span></div>
+              <div id="sessions-block"><strong id="card-sessions"></strong><span data-i18n="stat.sessions">Sesiones</span></div>
+              <div id="active-time-block"><strong id="card-active-time"></strong><span data-i18n="stat.activeTime">Tiempo activo · est.</span></div>
+              <div id="tools-block"><strong id="card-tools"></strong><span data-i18n="stat.tools">Herramientas incluidas</span></div>
             </div>
-            <div class="card-bottom"><span>made by caress.dev</span><span id="card-sources"></span></div>
+            <div class="card-bottom"><span data-i18n="card.madeBy">hecho por caress.dev</span><span id="card-sources"></span></div>
           </div>
         </div>
-        <div class="share-actions" role="group" aria-label="Share your Wrapped">
-          <button class="outline-button" id="share-card" type="button" disabled>Share image</button>
+        <div class="share-actions" role="group" aria-label="Comparte tu Wrapped" data-i18n-aria="share.label">
+          <button class="outline-button" id="share-card" type="button" disabled data-i18n="share.image">Compartir imagen</button>
           <a class="outline-button" id="share-x" target="_blank" rel="noopener noreferrer">X</a>
           <a class="outline-button" id="share-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
@@ -133,8 +138,8 @@
       </section>
     </section>
     <section class="supported-tools" aria-labelledby="supported-tools-title">
-      <span class="section-kicker">THE WHOLE CREW</span>
-      <h2 id="supported-tools-title">Your tools, all in one place.</h2>
+      <span class="section-kicker" data-i18n="tools.kicker">TODO EL EQUIPO</span>
+      <h2 id="supported-tools-title" data-i18n="tools.title">Tus herramientas, todas en un solo lugar.</h2>
       <ul>
         <li>Claude Code</li>
         <li>Codex</li>
@@ -147,63 +152,64 @@
       </ul>
     </section>
     <section class="how-it-works" aria-labelledby="how-title">
-      <span class="section-kicker">HOW IT WORKS</span>
-      <h2 id="how-title">From logs to story, <em>in four steps.</em></h2>
+      <span class="section-kicker" data-i18n="how.kicker">CÓMO FUNCIONA</span>
+      <h2 id="how-title" data-i18n-html="how.title">De tus logs a tu historia, <em>en cuatro pasos.</em></h2>
       <ol class="steps">
         <li>
           <span class="step-number">01</span>
-          <h3>Ask your agent</h3>
-          <p>Copy the prompt and paste it into your coding agent. It downloads the collector and verifies its checksum before running it.</p>
+          <h3 data-i18n="how.1.title">Pídeselo a tu agente</h3>
+          <p data-i18n="how.1.text">Copia el prompt y pégalo en tu agente de programación. Descarga el recolector y verifica su checksum antes de ejecutarlo.</p>
         </li>
         <li>
           <span class="step-number">02</span>
-          <h3>Read your local logs</h3>
-          <p>The collector finds your AI tool histories on your machine. You choose which ones it can read, and it never changes them.</p>
+          <h3 data-i18n="how.2.title">Lee tus historiales locales</h3>
+          <p data-i18n="how.2.text">El recolector encuentra los historiales de tus herramientas de IA en tu computadora. Tú eliges cuáles puede leer y nunca los modifica.</p>
         </li>
         <li>
           <span class="step-number">03</span>
-          <h3>Crunch the numbers</h3>
-          <p>It counts sessions, active days, tokens, models and time, then saves only those totals in a results JSON. No prompts or code.</p>
+          <h3 data-i18n="how.3.title">Saca las cuentas</h3>
+          <p data-i18n="how.3.text">Cuenta sesiones, días activos, tokens, modelos y tiempo, y guarda solo esos totales en un JSON de resultados. Sin prompts ni código.</p>
         </li>
         <li>
           <span class="step-number">04</span>
-          <h3>Open your Wrapped</h3>
-          <p>The summary opens here in your browser, ready to customize and share. It never passes through a server.</p>
+          <h3 data-i18n="how.4.title">Abre tu Wrapped</h3>
+          <p data-i18n="how.4.text">El resumen se abre aquí en tu navegador, listo para personalizar y compartir. Nunca pasa por un servidor.</p>
         </li>
       </ol>
     </section>
     <section class="privacy" aria-labelledby="privacy-title">
-      <span class="section-kicker">MADE FOR YOUR PEACE OF MIND</span>
-      <h2 id="privacy-title">Your story. <em>Your data.</em></h2>
-      <p class="privacy-intro">Your agent logs can hold prompts, code and secrets. Nothing in AI Wrapped stores them or sends them anywhere.</p>
+      <span class="section-kicker" data-i18n="privacy.kicker">HECHO PARA TU TRANQUILIDAD</span>
+      <h2 id="privacy-title" data-i18n-html="privacy.title">Tu historia. <em>Tus datos.</em></h2>
+      <p class="privacy-intro" data-i18n="privacy.intro">Los logs de tu agente pueden contener prompts, código y secretos. Nada en AI Wrapped los guarda ni los envía a ningún lado.</p>
       <dl class="privacy-list">
         <div>
-          <dt>Runs locally</dt>
-          <dd>The collector runs on your machine with Python. There is no server in between.</dd>
+          <dt data-i18n="privacy.local.t">Corre en tu computadora</dt>
+          <dd data-i18n="privacy.local.d">El recolector corre en tu computadora con Python. No hay ningún servidor de por medio.</dd>
         </div>
         <div>
-          <dt>Read-only</dt>
-          <dd>It only reads your agent logs and never changes them. The only file it creates is your results JSON.</dd>
+          <dt data-i18n="privacy.readonly.t">Solo lectura</dt>
+          <dd data-i18n="privacy.readonly.d">Solo lee los logs de tu agente y nunca los modifica. El único archivo que crea es tu JSON de resultados.</dd>
         </div>
         <div>
-          <dt>No chat text</dt>
-          <dd>The report holds counts like sessions, tokens and models. Your prompts and code are left out.</dd>
+          <dt data-i18n="privacy.nochat.t">Sin texto de chats</dt>
+          <dd data-i18n="privacy.nochat.d">El reporte contiene conteos como sesiones, tokens y modelos. Tus prompts y tu código se quedan fuera.</dd>
         </div>
         <div>
-          <dt>Nothing uploaded</dt>
-          <dd>This page reads your JSON in the browser. Nothing is saved, and it is gone when you refresh.</dd>
+          <dt data-i18n="privacy.noupload.t">Nada se sube</dt>
+          <dd data-i18n="privacy.noupload.d">Esta página lee tu JSON en el navegador. No se guarda nada y desaparece al recargar.</dd>
         </div>
         <div>
-          <dt>No account</dt>
-          <dd>No sign-up, no login, no API key and no analytics.</dd>
+          <dt data-i18n="privacy.noaccount.t">Sin cuenta</dt>
+          <dd data-i18n="privacy.noaccount.d">Sin registro, sin login, sin API key y sin analítica.</dd>
         </div>
       </dl>
     </section>
   </main>
   <footer class="site-footer">
-    <p>© <span id="copyright-year">2026</span> · Built by <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a> · <a href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="privacy.html">Privacy</a> · <a href="LICENSE">MIT License</a></p>
-    <p class="disclaimer">AI Wrapped is an independent project and is not affiliated with or endorsed by Anthropic, OpenAI, Anysphere, Google, xAI or any other tool provider. All trademarks belong to their respective owners.</p>
+    <p>© <span id="copyright-year">2026</span> · <span data-i18n="footer.builtBy">Hecho por</span> <a href="https://caress.dev" target="_blank" rel="noopener">caress.dev</a> · <a href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="privacy.html" data-i18n="footer.privacy">Privacidad</a> · <a href="LICENSE" data-i18n="footer.license">Licencia MIT</a></p>
+    <p class="disclaimer" data-i18n="footer.disclaimer">AI Wrapped es un proyecto independiente y no está afiliado ni respaldado por Anthropic, OpenAI, Anysphere, Google, xAI ni ningún otro proveedor de herramientas. Todas las marcas pertenecen a sus respectivos dueños.</p>
   </footer>
-  <script src="app.js?v=simple-card-controls"></script>
+  <script src="i18n.js?v=lang-1"></script>
+  <script src="app.js?v=lang-1"></script>
 </body>
 </html>

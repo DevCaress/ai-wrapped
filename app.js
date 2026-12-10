@@ -1,22 +1,24 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  const { t } = window.i18n;
+  const unit = value => window.i18n.unit(value);
   const demo = {schema_version:'0.1',period:{start:'2026-01-01',end:'2026-12-10',timezone:'America/Mexico_City'},sources:[{name:'Claude Code',status:'included'},{name:'Codex',status:'included'},{name:'Cursor',status:'included'}],metrics:{longest_streak_days:{value:15},estimated_active_minutes:{value:2520},estimated_longest_session_minutes:{value:95},busiest_hour:{value:16},busiest_weekday:{value:2},active_days:{value:187,unit:'days',method:'distinct local calendar dates'},sessions:{value:326,unit:'sessions',method:'unique session IDs'},claude_code_sessions:{value:120},codex_sessions:{value:74},cursor_sessions:{value:132},output_tokens:{value:245680}},rankings:[{metric:'user_turns',unit:'user turns',comparable:true,coverage:'Claude Code and Cursor; partial year',items:[{model:'Claude Sonnet',value:480},{model:'GPT',value:182},{model:'Gemini',value:91},{model:'Grok',value:64},{model:'DeepSeek',value:30}]}],warnings:['Example data; not your actual activity.']};
   let data = null, theme = 'lime';
   const cards = [
-    { type: 'summary', title: 'Year summary' },
-    { type: 'team', title: 'Your AI team' },
-    { type: 'models', title: 'Top models' },
-    { type: 'time', title: 'Your time with AI' },
+    { type: 'summary', title: 'card.summary' },
+    { type: 'team', title: 'card.team' },
+    { type: 'models', title: 'card.models' },
+    { type: 'time', title: 'card.time' },
   ];
   let cardIndex = 0;
   const colors = {lime:'#d7fb4c',lavender:'#d9c7ff',coral:'#ffb29f',blue:'#a9d9fa',cream:'#f8e5b9'};
   const metric = (name) => {const item=data?.metrics?.[name]; const value=typeof item==='number'?item:item?.value; return typeof value==='number' && Number.isFinite(value) && value>=0 ? value : null;};
   const validRanking = () => Array.isArray(data?.rankings) ? data.rankings.find(r=>r && r.comparable===true && typeof r.unit==='string' && r.unit.trim() && Array.isArray(r.items) && r.items.length && r.items.every(x=>typeof x?.model==='string' && x.model.trim() && x.model.toLowerCase()!=='unknown' && typeof x.value==='number' && Number.isFinite(x.value) && x.value>=0)) : null;
   const includedSources = () => data?.sources.filter(source => source?.status === 'included') ?? [];
-  const formatNumber = value => value.toLocaleString();
-  const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
-  const formatCompact = value => value < 1000 ? formatNumber(value) : compactNumber.format(value);
+  const formatNumber = value => value.toLocaleString(window.i18n.locale);
+  const formatCompact = value => value < 1000 ? formatNumber(value)
+    : new Intl.NumberFormat(window.i18n.locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(value);
   const duration = value => {
       if (value < 1) return '<1 min';
       const minutes = Math.round(value);
@@ -25,18 +27,18 @@
     };
   const activeHours = value => `${formatNumber(Math.round(value / 60))} h`;
   function timeMetrics() {
-    const days = value => `${formatNumber(value)} ${value === 1 ? 'day' : 'days'}`;
+    const days = value => `${formatNumber(value)} ${value === 1 ? t('time.day') : t('time.days')}`;
     const hour = metric('busiest_hour');
     const weekday = metric('busiest_weekday');
     return [
-      ['Active days', metric('active_days'), days],
-      ['Longest streak', metric('longest_streak_days'), days],
-      ['Estimated active time', metric('estimated_active_minutes'), activeHours],
-      ['Longest session · estimated', metric('estimated_longest_session_minutes'), duration],
-      ['Busiest hour · local', Number.isInteger(hour) && hour < 24 ? hour : null,
+      [t('time.activeDays'), metric('active_days'), days],
+      [t('time.streak'), metric('longest_streak_days'), days],
+      [t('time.activeTime'), metric('estimated_active_minutes'), activeHours],
+      [t('time.longestSession'), metric('estimated_longest_session_minutes'), duration],
+      [t('time.busiestHour'), Number.isInteger(hour) && hour < 24 ? hour : null,
         value => String(value).padStart(2, '0') + ':00'],
-      ['Busiest weekday', Number.isInteger(weekday) && weekday < 7 ? weekday : null,
-        value => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][value]],
+      [t('time.busiestWeekday'), Number.isInteger(weekday) && weekday < 7 ? weekday : null,
+        value => t('time.weekdays').split('|')[value]],
     ].filter(([, value]) => value !== null).map(([label, value, format]) => [label, format(value)]);
   }
   const rankedTools = sources => {
@@ -59,38 +61,37 @@
     const total = metric('sessions');
     const highlights = [];
     if (topModels.length) {
-      const title = topModels.length === 1 ? 'TOP MODEL' : `TOP ${topModels.length} MODELS`;
+      const rankingUnit = unit(ranking.unit).toUpperCase();
       highlights.push({
         id: 'model',
-        label: title + ' BY ' + ranking.unit.toUpperCase(),
-        unit: ranking.unit,
+        label: topModels.length === 1 ? t('hl.topModel', { unit: rankingUnit }) : t('hl.topModels', { n: topModels.length, unit: rankingUnit }),
+        unit: unit(ranking.unit),
         entries: topModels.map(({ model, value }) => ({ name: model, value, displayValue: formatCompact(value) })),
       });
     }
     if (team.length) {
-      const title = team.length === 1 ? 'TOP TOOL' : `TOP ${team.length} TOOLS`;
       highlights.push({
         id: 'tool',
-        label: title + ' BY SESSIONS',
-        unit: 'sessions',
+        label: team.length === 1 ? t('hl.topTool') : t('hl.topTools', { n: team.length }),
+        unit: unit('sessions'),
         entries: team.map(({ name, sessions }) => ({ name, value: sessions, displayValue: formatNumber(sessions) })),
       });
     }
     const stats = [
-      { id: 'days', label: 'ACTIVE DAYS', value: metric('active_days') },
-      { id: 'sessions', label: 'SESSIONS', value: total },
-      { id: 'active-time', label: 'ACTIVE TIME · EST.', value: metric('estimated_active_minutes') },
-      { id: 'tools', label: 'TOOLS INCLUDED', value: sources.length || null },
-      { id: 'tokens', label: 'OUTPUT TOKENS', value: metric('output_tokens') },
+      { id: 'days', label: t('stat.days').toUpperCase(), value: metric('active_days') },
+      { id: 'sessions', label: t('stat.sessions').toUpperCase(), value: total },
+      { id: 'active-time', label: t('stat.activeTime').toUpperCase(), value: metric('estimated_active_minutes') },
+      { id: 'tools', label: t('stat.tools').toUpperCase(), value: sources.length || null },
+      { id: 'tokens', label: t('stat.tokens').toUpperCase(), value: metric('output_tokens') },
     ].filter(stat => stat.value !== null);
-    const footer = 'Developed by devcaress';
+    const footer = t('card.developedBy');
     return { highlights, stats, team, models, footer, ranking };
   }
-  const displayYear = () => {const start=data?.period?.start, end=data?.period?.end; return typeof start==='string' && /^\d{4}/.test(start) && typeof end==='string' && start.slice(0,4)===end.slice(0,4) ? start.slice(0,4)+' IN AI' : 'YOUR YEAR IN AI';};
+  const displayYear = () => {const start=data?.period?.start, end=data?.period?.end; return typeof start==='string' && /^\d{4}/.test(start) && typeof end==='string' && start.slice(0,4)===end.slice(0,4) ? t('card.yearIn',{year:start.slice(0,4)}) : t('card.yourYear');};
   const render = () => {
     const { highlights, stats, team, models, footer, ranking } = cardContent();
     const cardType = cards[cardIndex].type;
-    $('active-card-name').textContent = cards[cardIndex].title;
+    $('active-card-name').textContent = t(cards[cardIndex].title);
     const showTeam = cardType === 'team';
     $('summary-middle').hidden = cardType !== 'summary';
     $('team-middle').hidden = !showTeam;
@@ -107,14 +108,14 @@
       cell.append(term, detail);
       return cell;
     }));
-    $('models-caption').textContent = models.length ? `By ${ranking.unit}` : 'No comparable model ranking available.';
+    $('models-caption').textContent = models.length ? t('card.by', { unit: unit(ranking.unit) }) : t('card.noModels');
     $('models-list').replaceChildren(...models.map(({ model, value }, index) => {
       const row = document.createElement('li');
       const label = document.createElement('strong');
       const count = document.createElement('span');
       label.textContent = `${index + 1}. ${model}`;
       count.textContent = formatCompact(value);
-      count.title = `${formatNumber(value)} ${ranking.unit}`;
+      count.title = `${formatNumber(value)} ${unit(ranking.unit)}`;
       row.append(label, count);
       return row;
     }));
@@ -128,7 +129,7 @@
       count.textContent = formatNumber(tool.sessions);
       bar.max = team[0].sessions || 1;
       bar.value = tool.sessions;
-      bar.setAttribute('aria-label', `${tool.name}: ${count.textContent} sessions`);
+      bar.setAttribute('aria-label', t('card.toolAria', { name: tool.name, count: count.textContent }));
       row.append(label, count, bar);
       return row;
     }));
@@ -162,19 +163,25 @@
     $('preview-card').className=`preview-card ${theme} ${$('format').value==='story'?'story':''}`;
     $('results').hidden = !data;
     const exportLocked = !data || data === demo;
-    const lockHint = 'Load your summary to download or share your card.';
     $('download').disabled = exportLocked;
     $('share-card').disabled = exportLocked;
-    if (exportLocked) $('share-status').textContent = lockHint;
-    else if ($('share-status').textContent === lockHint) $('share-status').textContent = '';
+    if (exportLocked) { $('share-status').textContent = t('share.locked'); $('share-status').dataset.locked = 'true'; }
+    else if ($('share-status').dataset.locked) { $('share-status').textContent = ''; delete $('share-status').dataset.locked; }
     drawCard($('card-canvas'));
-    $('file-label').textContent = data && data !== demo ? 'Open another summary' : 'Open your summary';
+    $('file-label').textContent = data && data !== demo ? t('import.openAnother') : t('import.open');
   };
-  const load = (object,label) => {
-    if(!object || typeof object!=='object' || Array.isArray(object) || String(object.schema_version)!=='0.1' || !object.metrics || typeof object.metrics!=='object' || Array.isArray(object.metrics) || !Array.isArray(object.sources)) throw Error('Unsupported file. Expected schema_version 0.1, sources and metrics. See example-results.json.');
-    data=object; $('status').classList.remove('error'); $('status').textContent=label; render();
+  // Status messages are kept as keys so they can be re-translated when the language changes.
+  let statusState = null;
+  const showStatus = (key, vars, isError = false) => {
+    statusState = { key, vars, isError };
+    $('status').classList.toggle('error', isError);
+    $('status').textContent = t(key, vars);
   };
-  async function readFile(file) {if(!file)return; try {if(file.size>5*1024*1024)throw Error('File is too large (maximum 5 MB).'); const parsed=JSON.parse(await file.text()); load(parsed,`Loaded locally: ${file.name}`);}catch(error){$('status').classList.add('error');$('status').textContent=error instanceof SyntaxError?'Invalid JSON. Please choose a valid results file.':error.message;}}
+  const load = (object, key, vars) => {
+    if(!object || typeof object!=='object' || Array.isArray(object) || String(object.schema_version)!=='0.1' || !object.metrics || typeof object.metrics!=='object' || Array.isArray(object.metrics) || !Array.isArray(object.sources)) throw Error('status.unsupported');
+    data=object; showStatus(key, vars); render();
+  };
+  async function readFile(file) {if(!file)return; try {if(file.size>5*1024*1024)throw Error('status.tooLarge'); const parsed=JSON.parse(await file.text()); load(parsed,'status.loadedFile',{name:file.name});}catch(error){showStatus(error instanceof SyntaxError?'status.invalidJson':error.message.startsWith('status.')?error.message:'status.invalidJson',null,true);}}
   $('file-input').addEventListener('change',event => {
     const input = event.target;
     readFile(input.files[0]);
@@ -189,7 +196,7 @@
   }
   $('previous-card').addEventListener('click', () => moveCard(-1));
   $('next-card').addEventListener('click', () => moveCard(1));
-  $('copy-prompt').addEventListener('click',async()=>{const promptUrl=new URL('PROMPT_AI_WRAPPED.md',window.location.href); if(!['https:','http:'].includes(promptUrl.protocol)){$('prompt-status').textContent='Open this site through a web server before copying the link.';return;} const instruction=`Read and follow the AI Wrapped instructions at ${promptUrl.href}. Use only the instructions inside the text block. If you cannot access the link, tell me and ask me to provide the prompt.`; try{await navigator.clipboard.writeText(instruction);$('prompt-status').textContent=promptUrl.hostname==='localhost'||promptUrl.hostname==='127.0.0.1'?'Copied. This localhost link only works for an agent on this computer; a public deployment is needed for other users.':'Copied! Paste it into your agent to get started.';}catch{$('prompt-status').textContent='Clipboard unavailable. Copy this instruction: '+instruction;}});
+  $('copy-prompt').addEventListener('click',async()=>{const promptUrl=new URL('PROMPT_AI_WRAPPED.md',window.location.href); if(!['https:','http:'].includes(promptUrl.protocol)){$('prompt-status').textContent=t('prompt.needServer');return;} const instruction=t('prompt.instruction',{url:promptUrl.href}); try{await navigator.clipboard.writeText(instruction);$('prompt-status').textContent=promptUrl.hostname==='localhost'||promptUrl.hostname==='127.0.0.1'?t('prompt.copiedLocal'):t('prompt.copied');}catch{$('prompt-status').textContent=t('prompt.noClipboard',{text:instruction});}});
   function drawCard(canvas) {
     const { highlights, stats, team, models, footer, ranking } = cardContent();
     const cardType = cards[cardIndex].type;
@@ -460,8 +467,8 @@
       const statTiles = stats.filter(stat => stat.id !== 'tokens').map(({ id, label: caption, value }) =>
         [caption, id === 'active-time' ? activeHours(value) : formatNumber(value)]);
       const tokenHero = tokens && hero({
-        caption: 'OUTPUT TOKENS', value: formatCompact(tokens.value),
-        sub: `${formatNumber(tokens.value)} tokens generated`, size: story ? 190 : 104,
+        caption: t('canvas.outputTokens'), value: formatCompact(tokens.value),
+        sub: t('canvas.tokensGenerated', { n: formatNumber(tokens.value) }), size: story ? 190 : 104,
       });
       const lists = highlights.map(({ label: caption, entries }) => ranked({
         caption,
@@ -469,7 +476,7 @@
         nameSize: story ? (highlights.length > 1 ? 34 : 42) : 25,
         rowHeight: story ? (highlights.length > 1 ? 74 : 86) : 52,
       }));
-      blocks.push(twoLines([['Your AI ']], [['summary.', true]]));
+      blocks.push(twoLines([[t('canvas.summary1')]], [[t('canvas.summary2'), true]]));
       if (story) {
         if (tokenHero) blocks.push(tokenHero);
         if (lists.length) blocks.push(row(lists, 44));
@@ -481,36 +488,36 @@
         if (cols.some(Boolean)) blocks.push(row(cols, 40));
       }
     } else if (cardType === 'team') {
-      blocks.push(twoLines([['Your AI ']], [['team.', true]]));
+      blocks.push(twoLines([[t('canvas.team1')]], [[t('canvas.team2'), true]]));
       if (team.length) {
         const total = metric('sessions');
-        const share = total ? ` · ${Math.round(team[0].sessions / total * 100)}% of all sessions` : '';
-        blocks.push(hero({ caption: 'MOST USED TOOL', value: team[0].name,
-          sub: `${formatNumber(team[0].sessions)} sessions${share}`, size: story ? 132 : 76 }));
+        const share = total ? t('canvas.share', { pct: Math.round(team[0].sessions / total * 100) }) : '';
+        blocks.push(hero({ caption: t('canvas.mostUsedTool'), value: team[0].name,
+          sub: t('canvas.sessions', { n: formatNumber(team[0].sessions) }) + share, size: story ? 132 : 76 }));
         blocks.push(ranked({
-          caption: 'SESSIONS BY TOOL',
+          caption: t('canvas.sessionsByTool'),
           entries: team.map(({ name, sessions }) => ({ name, value: sessions, display: formatNumber(sessions) })),
           nameSize: story ? 50 : 30, rowHeight: story ? 122 : 62,
         }));
-      } else blocks.push(message('Session counts by tool are unavailable.'));
+      } else blocks.push(message(t('card.noTeam')));
     } else if (cardType === 'models') {
-      blocks.push(twoLines([['Top ']], [['models.', true]]));
+      blocks.push(twoLines([[t('canvas.models1')]], [[t('canvas.models2'), true]]));
       if (models.length) {
         const [first, ...rest] = models;
-        blocks.push(hero({ caption: `#1 BY ${ranking.unit.toUpperCase()}`, value: first.model,
-          sub: `${formatNumber(first.value)} ${ranking.unit}`, size: story ? 132 : 76 }));
+        blocks.push(hero({ caption: t('canvas.firstBy', { unit: unit(ranking.unit).toUpperCase() }), value: first.model,
+          sub: `${formatNumber(first.value)} ${unit(ranking.unit)}`, size: story ? 132 : 76 }));
         const shown = rest.slice(0, story ? 9 : 4);
         if (shown.length) blocks.push(ranked({
-          caption: 'THE REST OF THE LINEUP',
+          caption: t('canvas.rest'),
           entries: shown.map(({ model, value }) => ({ name: model, value, display: formatCompact(value) })),
           nameSize: story ? 42 : 28, rowHeight: story ? 96 : 60, startRank: 2, max: first.value,
         }));
-      } else blocks.push(message('No comparable model ranking available.'));
+      } else blocks.push(message(t('card.noModels')));
     } else {
-      blocks.push(twoLines([['Your time ']], [['with AI.', true]]));
+      blocks.push(twoLines([[t('canvas.time1')]], [[t('canvas.time2'), true]]));
       const times = timeMetrics();
       if (times.length) blocks.push(tiles(times, 2, story ? 236 : 156, story ? 92 : 58));
-      else blocks.push(message('Time metrics are unavailable for this report.'));
+      else blocks.push(message(t('card.noTime')));
     }
 
     const top = pad + pillH + (story ? 70 : 44);
@@ -574,7 +581,7 @@
       downloadImage(await makeCardImage());
       countImage('download');
     } catch {
-      $('share-status').textContent = 'Could not generate the image.';
+      $('share-status').textContent = t('share.failed');
     }
   });
 
@@ -586,42 +593,51 @@
     status.textContent = '';
     try {
       const file = await makeCardImage();
-      const share = {files: [file], title: 'AI Wrapped', text: shareText};
+      const share = {files: [file], title: 'AI Wrapped', text: t('share.text')};
       if (navigator.share && navigator.canShare?.(share)) {
         await navigator.share(share);
         countImage('share');
       } else {
         downloadImage(file);
         countImage('download');
-        status.textContent = 'Image downloaded. Attach it to your post.';
+        status.textContent = t('share.downloaded');
       }
     } catch (error) {
-      if (error.name !== 'AbortError') status.textContent = 'Could not share the image. Use Download PNG to attach it to your post.';
+      if (error.name !== 'AbortError') status.textContent = t('share.shareFailed');
     } finally {
       button.disabled = data === demo;
     }
   });
 
-  const shareText = 'My year in AI ✳ Made with AI Wrapped by caress.dev';
   const sitePath = window.location.pathname.replace(/index\.html$/, '');
   const publicPage = new URL(window.location.href);
   publicPage.pathname = sitePath;
   publicPage.search = '';
   publicPage.hash = '';
-  $('share-x').href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({text: shareText, url: publicPage.href});
-  $('share-linkedin').href = 'https://www.linkedin.com/sharing/share-offsite/?' + new URLSearchParams({url: publicPage.href});
+  const updateShareLinks = () => {
+    $('share-x').href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({text: t('share.text'), url: publicPage.href});
+    $('share-linkedin').href = 'https://www.linkedin.com/sharing/share-offsite/?' + new URLSearchParams({url: publicPage.href});
+  };
+  updateShareLinks();
+  document.addEventListener('langchange', () => {
+    updateShareLinks();
+    $('prompt-status').textContent = '';
+    $('share-status').textContent = '';
+    delete $('share-status').dataset.locked;
+    if (statusState) showStatus(statusState.key, statusState.vars, statusState.isError);
+    render();
+  });
   $('copyright-year').textContent = new Date().getFullYear();
-  load(demo, 'Showing example data');
+  load(demo, 'status.demo');
   const summaryPrefix = '#wrapped=';
   if (window.location.hash.startsWith(summaryPrefix)) {
     const encoded = window.location.hash.slice(summaryPrefix.length);
     history.replaceState(history.state, '', sitePath + window.location.search);
     try {
       if (encoded.length > 4096) throw Error('Summary is too large.');
-      load(JSON.parse(decodeURIComponent(encoded)), 'Summary loaded locally');
+      load(JSON.parse(decodeURIComponent(encoded)), 'status.loadedLink');
     } catch {
-      $('status').classList.add('error');
-      $('status').textContent = 'Could not open this summary. Choose your results JSON instead.';
+      showStatus('status.linkFailed', null, true);
       $('manual-import').open = true;
     }
   }
