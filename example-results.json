@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1",
+  "period": { "start": "2026-01-01", "end": "2026-12-10", "timezone": "America/Mexico_City" },
+  "generated_at": "2026-12-10T18:00:00Z",
+  "sources": [
+    { "name": "Claude Code", "status": "included" },
+    { "name": "Codex", "status": "included" },
+    { "name": "Cursor", "status": "included" }
+  ],
+  "metrics": {
+    "active_days": { "value": 187, "unit": "days", "method": "Distinct local calendar dates across included sources" },
+    "sessions": { "value": 326, "unit": "sessions", "method": "Unique session identifiers across included sources" },
+    "claude_code_sessions": { "value": 120, "unit": "sessions", "method": "Unique Claude Code sessions" },
+    "codex_sessions": { "value": 74, "unit": "sessions", "method": "Unique Codex sessions" },
+    "output_tokens": { "value": 245680, "unit": "output tokens", "method": "Recorded output tokens" },
+    "cursor_sessions": { "value": 132, "unit": "sessions", "method": "Unique Cursor sessions" }
+  },
+  "rankings": [
+    { "metric": "user_turns", "unit": "user turns", "comparable": true, "coverage": "Claude Code and Cursor; partial year", "items": [
+      { "model": "Claude Sonnet", "value": 480 },
+      { "model": "GPT", "value": 182 },
+      { "model": "Gemini", "value": 91 },
+      { "model": "Grok", "value": 64 },
+      { "model": "DeepSeek", "value": 30 }
+    ] }
+  ],
+  "warnings": ["Example data only; not actual user activity."]
+}

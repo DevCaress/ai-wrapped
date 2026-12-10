@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn your AI activity into a shareable year in review, right in your browser.">
+  <title>AI Wrapped — Your year, in prompts</title><link rel="stylesheet" href="styles.css?v=card-credit">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#top" aria-label="AI Wrapped home"><span class="brand-mark">✳</span> ai<span>wrapped</span><span class="brand-dot">.</span></a><div class="top-right"><span class="privacy-dot"></span> YOUR DATA STAYS YOURS <a href="#how">HOW IT WORKS</a></div></header>
+<main id="top">
+<section class="hero shell">
+  <div class="hero-copy"><div class="eyebrow"><span class="spark">✳</span> YOUR YEAR WITH AI, UNWRAPPED <span class="year-pill" id="year-pill">2026 EDITION</span></div>
+    <h1>A whole year.<br><span class="outline">A lot of</span> <em>prompts.</em></h1>
+    <p class="intro">The ideas, late nights, and little breakthroughs. Bring your AI activity together and see the story you made.</p>
+    <div class="hero-actions"><a class="button primary" href="#studio">Make my wrapped <span>✳</span></a><button class="text-button" id="try-demo" type="button">See an example <span>↗</span></button></div>
+    <div class="trust"><span class="lock">◈</span><span><strong>PRIVATE BY DESIGN</strong><br>Processed in your browser. Always in your hands.</span></div>
+  </div>
+  <div class="hero-art" aria-label="An example AI Wrapped card"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-star star-one">✳</div><div class="art-star star-two">✦</div><div class="float-label label-top">YOUR YEAR, VISUALIZED <span>✦</span></div><div class="sample-card"><div class="sample-head"><span>AI WRAPPED / 2026</span><span>✳</span></div><div class="sample-title">You came.<br>You <i>prompted.</i><br>You built.</div><div class="sample-highlights">
+      <div><small>TOP 5 MODELS BY USER TURNS</small><ol class="model-list"><li>Claude Sonnet <small>480</small></li><li>GPT <small>182</small></li><li>Gemini <small>91</small></li><li>Grok <small>64</small></li><li>DeepSeek <small>30</small></li></ol></div>
+      <div><small>TOP 3 TOOLS BY SESSIONS</small><ol class="model-list"><li>Cursor <small>132</small></li><li>Claude Code <small>120</small></li><li>Codex <small>74</small></li></ol></div>
+    </div>
+    <div class="sample-bottom">
+      <div><strong>187</strong><small>ACTIVE DAYS</small></div>
+      <div><strong>326</strong><small>SESSIONS</small></div>
+      <div><strong>3</strong><small>TOOLS INCLUDED</small></div>
+      <div><strong>246K</strong><small>OUTPUT TOKENS</small></div>
+    </div><small class="sample-credit">created by devcaress</small></div><div class="float-label label-bottom"><span>✳</span> MADE WITH HUMAN CURIOSITY</div></div>
+</section>
+<div class="ticker" aria-hidden="true"><div>YOUR IDEAS <span>✳</span> YOUR LATE NIGHTS <span>✳</span> YOUR FAVORITE MODELS <span>✳</span> YOUR YEAR WITH AI <span>✳</span> YOUR IDEAS <span>✳</span> YOUR LATE NIGHTS <span>✳</span> YOUR FAVORITE MODELS <span>✳</span></div></div>
+<section class="how shell" id="how"><div><div class="section-kicker">THE SHORT VERSION <span>✳</span></div><h2>From prompts<br>to <em>pretty good stories.</em></h2></div><div class="steps"><div><span class="step-icon">✳</span><div><h3>Ask your agent</h3><p>Give the prompt to your coding agent. It finds the activity you choose to include.</p></div></div><div><span class="step-icon">⌁</span><div><h3>Bring your data</h3><p>Drop in your results JSON. Everything is read right here in your browser.</p></div></div><div><span class="step-icon">✦</span><div><h3>Make it yours</h3><p>Pick your favorite look, preview your card, and share your year.</p></div></div></div></section>
+<section class="studio-section" id="studio"><div class="shell"><div class="studio-heading"><div><div class="section-kicker">THE GOOD PART <span>✳</span></div><h2>Your story<br><em>starts here.</em></h2></div><p>One little file. A whole lot of you.<br>Let's turn your AI activity into something worth sharing.</p></div>
+<div class="studio-grid"><div class="controls"><div class="control-head"><span>YOUR WRAPPED STUDIO</span><span>✳</span></div><div class="control-inner"><div class="control-title"><span class="number">01</span><div><h3>Get your results</h3><p>Copy a short instruction, paste it into your agent, then bring the generated JSON here.</p></div></div><div class="prompt-box"><button class="button prompt-button" type="button" id="copy-prompt">Copy the short instruction <span>↗</span></button><p>Your agent needs access to the prompt link. <a href="PROMPT_AI_WRAPPED.md" target="_blank" rel="noopener">View the full prompt</a></p><p id="prompt-status" role="status" aria-live="polite"></p></div><label class="dropzone" id="dropzone"><input id="file-input" type="file" accept=".json,application/json"><span class="upload-icon">↑</span><strong>Drop your JSON here</strong><span>or <u>choose a file</u> from your device</span><small>JSON ONLY · PROCESSED LOCALLY</small></label><div class="file-status" id="status" role="status" aria-live="polite">No file selected yet.</div><div class="divider"></div><div class="control-title"><span class="number">02</span><div><h3>Make it yours</h3><p>Choose a style and what to share.</p></div></div><div class="field-label">CARD STYLE</div><div class="themes" role="group" aria-label="Card style"><button class="theme active" data-theme="lime" type="button" aria-pressed="true"><i></i> Electric</button><button class="theme" data-theme="lavender" type="button" aria-pressed="false"><i></i> Dreamer</button><button class="theme" data-theme="coral" type="button" aria-pressed="false"><i></i> Sunset</button></div><label class="field-label" for="card-type">CARD CONTENT</label><select id="card-type"><option value="summary">Year summary</option><option value="team">Your AI team</option></select><label class="field-label" for="format">IMAGE FORMAT</label><select id="format"><option value="square">Square · 1080 × 1080</option><option value="story">Story · 1080 × 1920</option></select><fieldset><legend class="field-label">SHOW ON YOUR CARD</legend><label><input type="checkbox" data-field="model" checked> Top models</label><label><input type="checkbox" data-field="tool" checked> Top tools</label><label><input type="checkbox" data-field="days" checked> Active days</label><label><input type="checkbox" data-field="sessions" checked> Sessions</label><label><input type="checkbox" data-field="tools" checked> Tools</label><label><input type="checkbox" data-field="tokens" checked> Output tokens</label><label><input type="checkbox" data-field="sources" checked> Source coverage</label></fieldset><button class="button download" id="download" type="button" disabled>Download my card <span>↓</span></button><p class="privacy-note">✳ &nbsp;Your file never leaves this browser.</p></div></div>
+<div class="preview-area"><div class="preview-bar"><span>YOUR CARD PREVIEW</span><span id="preview-format">SQUARE / 1080 × 1080</span></div><div class="preview-wrap"><div class="preview-card" id="preview-card"><div class="card-top"><span>AI WRAPPED <b>✳</b></span><span id="card-year">YOUR YEAR IN AI</span></div><div class="card-middle" id="summary-middle"><div class="card-title">Look what<br><em>we made.</em></div><div class="card-highlights" id="card-highlights">
+  <div class="card-highlight" id="model-block"><span id="card-model-label">TOP MODEL</span><ol class="model-list" id="card-model-list"></ol></div>
+  <div class="card-highlight" id="tool-block"><span id="card-tool-label">TOP TOOL BY SESSIONS</span><ol class="model-list" id="card-tool-list"></ol></div>
+</div></div>
+<div class="card-middle" id="team-middle" hidden>
+  <div class="card-title">Your AI team</div>
+  <p class="team-caption">SESSIONS BY TOOL</p>
+  <ol id="team-list" class="team-list"></ol>
+  <p id="team-empty" class="team-caption" hidden>Session counts by tool are unavailable.</p>
+</div>
+<div class="card-stats" id="card-stats">
+  <div id="days-block"><strong id="card-days"></strong><span>ACTIVE DAYS</span></div>
+  <div id="sessions-block"><strong id="card-sessions"></strong><span>SESSIONS</span></div>
+  <div id="tools-block"><strong id="card-tools"></strong><span>TOOLS INCLUDED</span></div>
+  <div id="tokens-block"><strong id="card-tokens"></strong><span>OUTPUT TOKENS</span></div>
+</div><div class="card-bottom"><span>created by devcaress</span><span id="card-sources">YOUR AI STORY</span></div></div></div><div class="preview-foot"><span><i></i> LIVE PREVIEW</span><span>MADE FOR SHARING ✳</span></div><p class="coverage" id="coverage">Import your file or try the example to get started.</p></div></div>
+</div></section>
+</main><footer class="footer shell"><a class="brand" href="#top"><span class="brand-mark">✳</span> ai<span>wrapped</span><span class="brand-dot">.</span></a><p>For everything you imagined, asked, and made.</p><span>YOUR YEAR. YOUR DATA. YOUR STORY. ✳</span></footer>
+<script src="app.js?v=card-credit"></script></body></html>
