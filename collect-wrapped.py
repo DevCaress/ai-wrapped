@@ -203,6 +203,32 @@ def claude(paths, result):
                     result.record(session, stamp, requests=1)
     for _, (session, stamp, model, totals) in responses.values():
         result.record(session, stamp, model, **totals)
+    claude_history(paths, result, frozenset(result.sessions))
+
+
+def claude_history(paths, result, transcribed):
+    """Recover prompts of sessions whose transcripts Claude Code's cleanup already removed.
+
+    Only the timestamp, the session id and whether the prompt is a slash command are kept."""
+    recovered = set()
+    for root in paths:
+        path = root.parent / "history.jsonl"
+        if not (local_path(path) and path.is_file()):
+            continue
+        for event in events(path, result):
+            session = event.get("sessionId")
+            if not isinstance(session, str) or session in transcribed:
+                continue
+            display = event.get("display")
+            if isinstance(display, str) and display.startswith("/"):
+                continue
+            if result.record(session, event.get("timestamp"), user_turns=1):
+                recovered.add(session)
+    if recovered:
+        result.warnings.add(
+            f"{len(recovered)} sessions were found only in the prompt history because their transcripts "
+            "were removed by Claude Code's cleanup (cleanupPeriodDays). They add prompts, days and "
+            "sessions but no tokens or requests.")
 
 
 def codex(paths, result):
