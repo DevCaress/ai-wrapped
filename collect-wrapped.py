@@ -650,11 +650,13 @@ def browser_summary(data, config):
     }
 
 
-def open_summary(page, data, config):
+def summary_link(page, data, config):
     summary = json.dumps(browser_summary(data, config), ensure_ascii=False, separators=(",", ":"))
     link = urlunsplit(page._replace(fragment="wrapped=" + quote(summary, safe="")))
-    if len(link) > 4096:
-        return False
+    return link if len(link) <= 4096 else None
+
+
+def open_link(link):
     try:
         return webbrowser.open(link, new=2, autoraise=True)
     except (OSError, webbrowser.Error):
@@ -696,10 +698,17 @@ def main():
         cli.exit(1, "Could not save the report in the working directory.\n")
     print(path.name)
     if args.page:
-        if open_summary(args.page, data, config):
-            print("Summary sent to the local browser.")
+        link = summary_link(args.page, data, config)
+        if link is None:
+            print(f"The summary is too large for a link. Import {path.name} in AI Wrapped.")
+            return
+        if open_link(link):
+            print("Asked the local browser to open the summary. A tab may open in the background "
+                  "or in another browser, so this does not confirm it appeared.")
         else:
-            print("Could not open the summary automatically. Import the saved JSON in AI Wrapped.")
+            print("Could not open the browser automatically.")
+        print("Summary link (open this exact link; the page URL alone shows example data):")
+        print(link)
 
 
 if __name__ == "__main__":
