@@ -84,7 +84,7 @@
       { id: 'tools', label: t('stat.tools').toUpperCase(), value: sources.length || null },
       { id: 'tokens', label: t('stat.tokens').toUpperCase(), value: metric('output_tokens') },
     ].filter(stat => stat.value !== null);
-    const footer = t('card.developedBy');
+    const footer = 'ai-wrapped.caress.dev';
     return { highlights, stats, team, models, footer, ranking };
   }
   const displayYear = () => {const start=data?.period?.start, end=data?.period?.end; return typeof start==='string' && /^\d{4}/.test(start) && typeof end==='string' && start.slice(0,4)===end.slice(0,4) ? t('card.yearIn',{year:start.slice(0,4)}) : t('card.yourYear');};
@@ -454,7 +454,7 @@
     hairline(pad, footerTop, contentWidth);
     ctx.fillStyle = INK;
     font('700', footSize, MONO, footSize * 0.08);
-    ctx.fillText('made by caress.dev', pad, height - pad);
+    ctx.fillText(t('card.madeBy'), pad, height - pad);
     ctx.textAlign = 'right';
     ctx.fillText(footer, width - pad, height - pad);
     ctx.textAlign = 'left';
