@@ -31,7 +31,10 @@
   <header class="site-header" aria-label="Encabezado del sitio" data-i18n-aria="header.label">
     <div class="brand-group"><a class="brand" href="#top"><span>✳</span> AI WRAPPED</a><a class="by-line" href="https://caress.dev" target="_blank" rel="noopener" data-i18n="header.by">por caress.dev</a></div>
     <div class="header-actions">
-      <button class="outline-button lang-toggle" id="lang-toggle" type="button" lang="en" aria-label="View in English">EN</button>
+      <div class="lang-switch" role="group" aria-label="Idioma / Language" data-i18n-aria="lang.label">
+        <button type="button" data-set-lang="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
+        <button type="button" data-set-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
       <a class="outline-button github-link" href="https://github.com/DevCaress/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </header>

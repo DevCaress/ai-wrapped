@@ -9,8 +9,7 @@
     es: {
       'meta.title': 'AI Wrapped',
       'meta.privacyTitle': 'Aviso de privacidad · AI Wrapped',
-      'lang.toggle': 'EN',
-      'lang.toggleLabel': 'View in English',
+      'lang.label': 'Idioma / Language',
       'header.label': 'Encabezado del sitio',
       'header.by': 'por caress.dev',
 
@@ -170,8 +169,7 @@
     en: {
       'meta.title': 'AI Wrapped',
       'meta.privacyTitle': 'Privacy Notice · AI Wrapped',
-      'lang.toggle': 'ES',
-      'lang.toggleLabel': 'Ver en español',
+      'lang.label': 'Language / Idioma',
       'header.label': 'Site header',
       'header.by': 'by caress.dev',
 
@@ -345,12 +343,11 @@
     document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     document.querySelectorAll('[data-lang]').forEach(el => { el.hidden = el.dataset.lang !== lang; });
-    const toggle = document.getElementById('lang-toggle');
-    if (toggle) {
-      toggle.textContent = t('lang.toggle');
-      toggle.setAttribute('aria-label', t('lang.toggleLabel'));
-      toggle.lang = lang === 'es' ? 'en' : 'es';
-    }
+    document.querySelectorAll('[data-set-lang]').forEach(button => {
+      const active = button.dataset.setLang === lang;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
   }
 
   function setLang(next) {
@@ -370,5 +367,7 @@
   };
 
   apply();
-  document.getElementById('lang-toggle')?.addEventListener('click', () => setLang(lang === 'es' ? 'en' : 'es'));
+  document.querySelectorAll('[data-set-lang]').forEach(button => {
+    button.addEventListener('click', () => setLang(button.dataset.setLang));
+  });
 })();
