@@ -1,4 +1,6 @@
 // Anonymous image counter. Receives no summary data and stores no IP addresses.
+// The count is approximate: headers can be forged outside a browser, so the
+// Origin check only blocks cross-site browser requests and the per-IP limit caps abuse.
 const crypto = require('crypto');
 
 const EVENTS = new Set(['download', 'share']);
@@ -33,8 +35,12 @@ module.exports = async (req, res) => {
   try {
     const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     const hour = Math.floor(Date.now() / 3600000);
-    const limitKey = 'rl:' + crypto.createHash('sha256').update(`${ip}|${hour}`).digest('hex').slice(0, 32);
-    const [[, attempts]] = (await redis([['INCR', limitKey], ['EXPIRE', limitKey, 3600]])).map(r => [r.error, r.result]);
+    // Keyed HMAC: without the server secret the hash cannot be reversed by enumerating IPs.
+    const secret = process.env.RL_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+    const limitKey = 'rl:' + crypto.createHmac('sha256', secret).update(`${ip}|${hour}`).digest('hex').slice(0, 32);
+    const [{ result: attempts }] = await redis([['INCR', limitKey]]);
+    // Set the expiry only on the first hit so blocked requests cost a single Redis command.
+    if (attempts === 1) await redis([['EXPIRE', limitKey, 3600]]);
     if (attempts > LIMIT_PER_HOUR) return res.status(429).end();
     await redis([['INCR', `images:${event}`]]);
     return res.status(204).end();
