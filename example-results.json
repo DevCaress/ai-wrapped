@@ -8,6 +8,11 @@
     { "name": "Cursor", "status": "included" }
   ],
   "metrics": {
+    "longest_streak_days": {"value": 15, "unit": "days", "method": "Synthetic example"},
+    "estimated_active_minutes": {"value": 2520, "unit": "minutes", "method": "Synthetic example"},
+    "estimated_longest_session_minutes": {"value": 95, "unit": "minutes", "method": "Synthetic example"},
+    "busiest_hour": {"value": 16, "unit": "local hour", "method": "Synthetic example"},
+    "busiest_weekday": {"value": 2, "unit": "weekday", "method": "Synthetic example"},
     "active_days": { "value": 187, "unit": "days", "method": "Distinct local calendar dates across included sources" },
     "sessions": { "value": 326, "unit": "sessions", "method": "Unique session identifiers across included sources" },
     "claude_code_sessions": { "value": 120, "unit": "sessions", "method": "Unique Claude Code sessions" },
