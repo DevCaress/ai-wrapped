@@ -571,7 +571,7 @@
   // Anonymous image count on this site's own endpoint. Sends none of the summary.
   function countImage(kind) {
     if (data === demo || window.location.protocol !== 'https:') return;
-    fetch('/api/count?e=' + kind, {method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer'}).catch(() => {});
+    fetch('/api/count?e=' + kind, {method: 'POST', cache: 'no-store', keepalive: true, credentials: 'same-origin', referrerPolicy: 'no-referrer'}).catch(() => {});
   }
 
   $('download').addEventListener('click', async () => {
