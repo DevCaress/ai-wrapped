@@ -137,7 +137,7 @@
       'how.2.title': 'Lee tus historiales locales',
       'how.2.text': 'El recolector encuentra los historiales de tus herramientas de IA en tu computadora. Tú eliges cuáles puede leer y nunca los modifica.',
       'how.3.title': 'Saca las cuentas',
-      'how.3.text': 'Cuenta sesiones, días activos, tokens, modelos y tiempo, y guarda solo esos totales en un JSON de resultados. Sin prompts ni código.',
+      'how.3.text': 'Cuenta sesiones, días activos, tokens, modelos y tiempo, y guarda esos totales y tu usuario local en un JSON de resultados. Sin prompts ni código.',
       'how.4.title': 'Abre tu Wrapped',
       'how.4.text': 'El resumen se abre aquí en tu navegador, listo para personalizar y compartir. Nunca pasa por un servidor.',
 
@@ -291,7 +291,7 @@
       'how.2.title': 'Read your local logs',
       'how.2.text': 'The collector finds your AI tool histories on your machine. You choose which ones it can read, and it never changes them.',
       'how.3.title': 'Crunch the numbers',
-      'how.3.text': 'It counts sessions, active days, tokens, models and time, then saves only those totals in a results JSON. No prompts or code.',
+      'how.3.text': 'It counts sessions, active days, tokens, models and time, then saves those totals and your local username in a results JSON. No prompts or code.',
       'how.4.title': 'Open your Wrapped',
       'how.4.text': 'The summary opens here in your browser, ready to customize and share. It never passes through a server.',
 

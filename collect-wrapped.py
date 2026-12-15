@@ -519,6 +519,15 @@ def busiest(counts):
     return min(counts, key=lambda key: (-counts[key], key)) if counts else None
 
 
+def local_username():
+    try:
+        return subprocess.check_output(
+            ["whoami"], text=True, stderr=subprocess.DEVNULL, timeout=2
+        ).strip()
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return ""
+
+
 def report(config, selected, start, end, zone):
     sources, warnings = [], []
     days, totals, models = set(), Counter(), Counter()
@@ -642,6 +651,7 @@ def browser_summary(data, config):
     fields.update(f"{key}_sessions" for key, (name, _, _) in config.items() if name in included)
     return {
         "schema_version": data["schema_version"],
+        **({"username": data["username"]} if data.get("username") else {}),
         "period": {key: data["period"][key] for key in ("start", "end")},
         "sources": [{"name": name, "status": "included"} for name in sorted(included)],
         "metrics": {key: item["value"] for key, item in data["metrics"].items() if key in fields},
@@ -693,6 +703,9 @@ def main():
         print(json.dumps({"sources": data["sources"], "warnings": data["warnings"]}, ensure_ascii=False))
         cli.exit(1)
     try:
+        username = local_username()
+        if username:
+            data["username"] = username
         path = save(data)
     except OSError:
         cli.exit(1, "Could not save the report in the working directory.\n")

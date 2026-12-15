@@ -88,6 +88,10 @@
     return { highlights, stats, team, models, footer, ranking };
   }
   const displayYear = () => {const start=data?.period?.start, end=data?.period?.end; return typeof start==='string' && /^\d{4}/.test(start) && typeof end==='string' && start.slice(0,4)===end.slice(0,4) ? t('card.yearIn',{year:start.slice(0,4)}) : t('card.yourYear');};
+  const displayUsername = () => {
+    const username = typeof data?.username === 'string' ? data.username.trim() : '';
+    return username || 'username';
+  };
   const render = () => {
     const { highlights, stats, team, models, footer, ranking } = cardContent();
     const cardType = cards[cardIndex].type;
@@ -134,6 +138,7 @@
       return row;
     }));
     $('card-year').textContent = displayYear();
+    $('card-username').textContent = displayUsername();
     for (const id of ['model', 'tool']) {
       const highlight = highlights.find(item => item.id === id);
       $(id + '-block').hidden = !highlight;
@@ -445,8 +450,13 @@
     ctx.fillStyle = INK;
     font('700', pillSize, MONO, pillSize * 0.12);
     ctx.textAlign = 'right';
-    ctx.fillText(displayYear(), width - pad, pad + pillH / 2 + pillSize * 0.36);
+    const year = displayYear();
+    const headerBaseline = pad + pillH / 2 + pillSize * 0.36;
+    ctx.fillText(year, width - pad, headerBaseline);
     ctx.textAlign = 'left';
+    const headerGap = story ? 28 : 22;
+    const usernameWidth = contentWidth - pillW - ctx.measureText(year).width - 2 * headerGap;
+    ctx.fillText(ellipsize(displayUsername(), usernameWidth), pad + pillW + headerGap, headerBaseline);
 
     // Footer
     const footSize = story ? 22 : 17;
